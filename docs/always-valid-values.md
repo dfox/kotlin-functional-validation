@@ -24,19 +24,14 @@ Konform and Akkurate in Kotlin, and Spring's `Validator`, work the same way. The
 Here we check the input first and build the object only if every check passes. A value type gets a private constructor and a factory that returns a `Result`:
 
 ```kotlin
-data object UsernameBlank : ValidationError
-
-data class UsernameTooLong(val expected: Int, val actual: Int) : ValidationError
-
 @ConsistentCopyVisibility
 data class Username private constructor(val value: String) {
 
     companion object {
 
         fun of(value: String): Result<Username, ValidationError> =
-            Ok(value.trim())
-                .toErrorIf({ it.isEmpty() }) { UsernameBlank }
-                .toErrorIf({ it.length > 32 }) { UsernameTooLong(32, it.length) }
+            required(value)
+                .andThen { trimmed -> maxLength(trimmed, 32) }
                 .map(::Username)
     }
 }

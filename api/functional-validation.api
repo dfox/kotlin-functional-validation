@@ -24,6 +24,23 @@ public final class io/dfox/validation/CollectOverloadsKt {
 	public static final fun collect-ySrSIWI (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function17;)Ljava/lang/Object;
 }
 
+public final class io/dfox/validation/ErrorAt {
+	public fun <init> (Ljava/util/List;Lio/dfox/validation/ValidationError;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Lio/dfox/validation/ValidationError;
+	public final fun copy (Ljava/util/List;Lio/dfox/validation/ValidationError;)Lio/dfox/validation/ErrorAt;
+	public static synthetic fun copy$default (Lio/dfox/validation/ErrorAt;Ljava/util/List;Lio/dfox/validation/ValidationError;ILjava/lang/Object;)Lio/dfox/validation/ErrorAt;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/dfox/validation/ValidationError;
+	public final fun getPath ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/ErrorAtKt {
+	public static final fun flatten (Lio/dfox/validation/ValidationFailure;)Ljava/util/List;
+}
+
 public final class io/dfox/validation/Field {
 	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/dfox/validation/Field;
 	public fun equals (Ljava/lang/Object;)Z
@@ -62,6 +79,73 @@ public final class io/dfox/validation/Invalid : io/dfox/validation/ValidationFai
 	public final fun getErrors ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/LengthOutOfRange : io/dfox/validation/ValidationError {
+	public fun <init> (Lkotlin/ranges/IntRange;I)V
+	public final fun component1 ()Lkotlin/ranges/IntRange;
+	public final fun component2 ()I
+	public final fun copy (Lkotlin/ranges/IntRange;I)Lio/dfox/validation/LengthOutOfRange;
+	public static synthetic fun copy$default (Lio/dfox/validation/LengthOutOfRange;Lkotlin/ranges/IntRange;IILjava/lang/Object;)Lio/dfox/validation/LengthOutOfRange;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()I
+	public final fun getExpected ()Lkotlin/ranges/IntRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/MaxLengthExceeded : io/dfox/validation/ValidationError {
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lio/dfox/validation/MaxLengthExceeded;
+	public static synthetic fun copy$default (Lio/dfox/validation/MaxLengthExceeded;IIILjava/lang/Object;)Lio/dfox/validation/MaxLengthExceeded;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()I
+	public final fun getExpected ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/MinLengthNotMet : io/dfox/validation/ValidationError {
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lio/dfox/validation/MinLengthNotMet;
+	public static synthetic fun copy$default (Lio/dfox/validation/MinLengthNotMet;IIILjava/lang/Object;)Lio/dfox/validation/MinLengthNotMet;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()I
+	public final fun getExpected ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/PatternMismatch : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/dfox/validation/PatternMismatch;
+	public static synthetic fun copy$default (Lio/dfox/validation/PatternMismatch;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/PatternMismatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public final fun getExpected ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/Required : io/dfox/validation/ValidationError {
+	public static final field INSTANCE Lio/dfox/validation/Required;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/StringsKt {
+	public static final fun length (Ljava/lang/String;Lkotlin/ranges/IntRange;)Ljava/lang/Object;
+	public static final fun matches (Ljava/lang/String;Lkotlin/text/Regex;)Ljava/lang/Object;
+	public static final fun maxLength (Ljava/lang/String;I)Ljava/lang/Object;
+	public static final fun minLength (Ljava/lang/String;I)Ljava/lang/Object;
+	public static final fun required (Ljava/lang/String;)Ljava/lang/Object;
 }
 
 public abstract interface class io/dfox/validation/ValidationError : io/dfox/validation/ValidationFailure {

@@ -42,6 +42,8 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-10*: tagging with a field, through `User::name.field(check)` or `field(name, check)`, takes and returns any `ValidationFailure`, so one function handles one error and an `Invalid`, without commerce's `@JvmName` overload. The cost is that a tagged check's error type is `ValidationFailure`, not the narrower one it had, which `collect` doesn't mind. There's no `forField` extension as well, so there's one way to do it.
 - *2026-12-10*: `collect` fails with an `Invalid`, and spreads an `Invalid` from a check among the other errors, so a collected check can be tagged with a field and collected again. The typed versions, for 2 to 20 checks, are written by `GenerateCollectOverloads` in `buildSrc` into `build/generated`, with a test of each. Each starts from its collector taking one value at a time and takes one `accumulate` step for each check, so there are no casts and no unchecked reads of a `Result`'s value.
 - *2026-12-10*: no human-readable errors or i18n in the core. Messages and their translations will be a separate, optional module, added later (#23).
+- *2026-12-10*: `failure.flatten()` turns any failure into a list of `ErrorAt(path, error)`, one for each error, in order. The path is a list of field names, outermost first, and empty for an error never tagged with a field. It's a list rather than a string, so the caller picks the separator, and it holds no text, so it stays in the core rather than the messages module (#23).
+- *2026-12-10*: string lengths are counted in code points, so an emoji counts as one, with no normalising first, so a letter and a separate accent count as two. The count is our own rather than Java's `codePointCount`, to keep the checks free of `java.*`, and a test holds it to Java's. `required` trims what Kotlin's `Char.isWhitespace` calls whitespace, which includes a non-breaking space. The string checks are `required`, `maxLength`, `minLength`, `length` in a range and `matches`, failing with `Required`, `MaxLengthExceeded`, `MinLengthNotMet`, `LengthOutOfRange` and `PatternMismatch`.
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
@@ -67,7 +69,7 @@ Commerce's module served one application, and some of its choices only work ther
 - `ValidationError` is a sealed interface, so no other module can add an error. A library's users must be able to. Done: `ValidationError` is open.
 - `ValidationErrors` is a wrapper that "never reaches a result", which is a promise only the code keeps, and `forField`, `asOneError` and the `@JvmName` overload exist to move between one error and several. Done: `Invalid` replaces them, and tagging and collecting take either.
 - The `collect` overloads are 1,161 lines written by hand, each casting to `Any` and back. Done: they're generated, since kotlin-result's `zipOrAccumulate` can't replace them.
-- Turning nested `FieldInvalid` into paths such as `translations.es.name` was done by hand in commerce's HTTP layer. Every user would write it again, so the library should (#7).
+- Turning nested `FieldInvalid` into paths such as `translations.es.name` was done by hand in commerce's HTTP layer. Every user would write it again, so the library should. Done: `flatten`.
 - The checks were the ones commerce needed. A library needs the obvious set around them, such as `minLength` beside `maxLength` (#8 to #11).
 
 ## What kotlin-result already gives us
@@ -100,8 +102,8 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 - [x] #4 The error model (2026-12-10)
 - [x] #5 Fields (2026-12-10)
 - [x] #6 Collecting errors (2026-12-10)
-- [ ] #7 Error paths
-- [ ] #8 String checks
+- [x] #7 Error paths (2026-12-10)
+- [x] #8 String checks (2026-12-10)
 - [ ] #9 Number checks
 - [ ] #24 Money
 - [ ] #10 Collection and map checks
@@ -109,18 +111,6 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 - [ ] #12 README and docs
 
 ## Planned
-
-### #7. Error paths
-
-**Planned** · Errors
-
-A function that turns an error, or several, into a flat list of each leaf error with its path, such as `["translations", "es", "name"]` with `Required`, so a caller can write `translations.es.name` or a JSON pointer as it likes. Commerce did this by hand in `FieldProblem.toApi`. The path is a list, not a string, so the library doesn't pick the separator.
-
-### #8. String checks
-
-**Planned** · Checks
-
-`required` (trims, and refuses what's left empty), `maxLength`, `minLength`, `length` in a range, `matches` a pattern. Each is written with kotlin-result's `toErrorIf` rather than an `if` returning `Ok` or `Err`. Decide whether length counts characters or code points, and say so in the KDoc. Other libraries differ: Jakarta's `@Size` counts UTF-16 characters, so an emoji counts as 2, while YAVI and Hibernate's `@CodePointLength` count code points. Code points, with no normalising inside the check, are what a user would expect. Also decide which whitespace `required` trims, since Java's `String.isBlank` doesn't count a non-breaking space and Kotlin's `Char.isWhitespace` may (not yet checked).
 
 ### #9. Number checks
 
@@ -161,7 +151,7 @@ From other libraries: an empty string fails, where YAVI and Hibernate let it pas
 
 The README says what the library is for and shows a value type's factory and a multi-field `collect` in a few lines each. `docs/` explains the design: why checks return `Result`s, why errors are data, why `field` starts from a property, how several errors are collected, and how to turn errors into an API's answer. Dokka builds the API docs from KDoc, with each package described in `module.md`.
 
-`docs/always-valid-values.md` is written. It explains why checks build values rather than checking an object that already exists, compares the approach with other JVM libraries, and says what keeps a value valid. Link it from the README, and update its `Username` example to use `required` and `maxLength` once #8 is built.
+`docs/always-valid-values.md` is written. It explains why checks build values rather than checking an object that already exists, compares the approach with other JVM libraries, and says what keeps a value valid. Link it from the README. Its `Username` example uses `required` and `maxLength` (2026-12-10).
 
 ## Proposed
 
