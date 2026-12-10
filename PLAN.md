@@ -8,7 +8,7 @@ The library starts from the design of `commerce-validation`, the validation modu
 
 This section is for agents as much as people. Read it, and the base prompt in `CLAUDE.md` once it exists, before starting on an item.
 
-**Every item has a number**, such as #4, and a status. Numbers are never reused, so a reference to one stays unambiguous. The next free number is **#25**.
+**Every item has a number**, such as #4, and a status. Numbers are never reused, so a reference to one stays unambiguous. The next free number is **#28**.
 
 | Status | Meaning | What an agent does |
 |---|---|---|
@@ -39,6 +39,9 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-10*: JVM only for now. Everything that needs `java.*`, such as `BigDecimal`, `Currency` and `Locale`, goes in files of its own, so a common core could be split out for Kotlin Multiplatform later without changing the API.
 - *2026-12-10*: a check of one value returns one error. Several errors are carried by a non-empty list type of our own, which every multi-field check returns and `collect` accepts beside a single error. It replaces commerce's `ValidationErrors` wrapper, `asOneError` and the `@JvmName` overload of `forField`.
 - *2026-12-10*: the non-empty list of errors is called `Invalid`. It and `ValidationError` are the two kinds of a sealed `ValidationFailure`, so `collect` can take either, and since `Invalid` isn't a `ValidationError`, a group of errors can't end up inside a `FieldInvalid` or another `Invalid`. `Invalid.of`, which makes one from a list and answers `null` for an empty one, is internal until a user needs it.
+- *2026-12-10*: tagging with a field, through `User::name.field(check)` or `field(name, check)`, takes and returns any `ValidationFailure`, so one function handles one error and an `Invalid`, without commerce's `@JvmName` overload. The cost is that a tagged check's error type is `ValidationFailure`, not the narrower one it had, which `collect` doesn't mind. There's no `forField` extension as well, so there's one way to do it.
+- *2026-12-10*: `collect` fails with an `Invalid`, and spreads an `Invalid` from a check among the other errors, so a collected check can be tagged with a field and collected again. The typed versions, for 2 to 20 checks, are written by `GenerateCollectOverloads` in `buildSrc` into `build/generated`, with a test of each. Each starts from its collector taking one value at a time and takes one `accumulate` step for each check, so there are no casts and no unchecked reads of a `Result`'s value.
+- *2026-12-10*: no human-readable errors or i18n in the core. Messages and their translations will be a separate, optional module, added later (#23).
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
@@ -62,8 +65,8 @@ This is the design we start from, so a later session doesn't have to read commer
 Commerce's module served one application, and some of its choices only work there. These are the known differences, each with its item below.
 
 - `ValidationError` is a sealed interface, so no other module can add an error. A library's users must be able to. Done: `ValidationError` is open.
-- `ValidationErrors` is a wrapper that "never reaches a result", which is a promise only the code keeps, and `forField`, `asOneError` and the `@JvmName` overload exist to move between one error and several. Done: `Invalid` replaces them, and tagging and collecting take either (#5, #6).
-- The `collect` overloads are 1,161 lines written by hand, each casting to `Any` and back. They should be generated, since kotlin-result's `zipOrAccumulate` can't replace them (#6).
+- `ValidationErrors` is a wrapper that "never reaches a result", which is a promise only the code keeps, and `forField`, `asOneError` and the `@JvmName` overload exist to move between one error and several. Done: `Invalid` replaces them, and tagging and collecting take either.
+- The `collect` overloads are 1,161 lines written by hand, each casting to `Any` and back. Done: they're generated, since kotlin-result's `zipOrAccumulate` can't replace them.
 - Turning nested `FieldInvalid` into paths such as `translations.es.name` was done by hand in commerce's HTTP layer. Every user would write it again, so the library should (#7).
 - The checks were the ones commerce needed. A library needs the obvious set around them, such as `minLength` beside `maxLength` (#8 to #11).
 
@@ -77,8 +80,8 @@ We read kotlin-result 2.3.1, the latest release, on 2026-12-10, to find what the
 | A check that refuses a value meeting a condition | `toErrorIf` and `toErrorUnless`, as in `Ok(string).toErrorIf({ it.length > max }) { MaxLengthExceeded(max, it.length) }` | Yes, in place of commerce's `if`/`else` returning `Ok` or `Err` |
 | Reading something that answers `null` for bad input | `toResultOr`, as in `Uuid.parseOrNull(string).toResultOr { InvalidUuid(string) }` | Yes |
 | A value that's ok but null | `toErrorIfNull` | Yes, for `notNull` (#20) |
-| Collecting every error from a list | `allOk`, `filterOk`, `filterErr`, `partition` | Yes, inside `collect` (#6) |
-| Collecting every error from typed checks | `zipOrAccumulate`, 2 to 5 checks only | No, see #6 |
+| Collecting every error from a list | `allOk`, `filterOk`, `filterErr`, `partition` | Yes, `filterOk` and `filterErr` inside `collect` |
+| Collecting every error from typed checks | `zipOrAccumulate`, 2 to 5 checks only | No. It stops at 5 checks, returns a plain `List`, doesn't spread an `Invalid` out, and takes each check as a lambda for no gain |
 | Reading something that throws for bad input | `runCatching`, which catches every `Throwable` | No. It would turn a bug into a validation error. Catch only the exception that means bad input, as `languageTag` does |
 | Accumulating in a block | `binding`, which stops at the first error | No, it can't accumulate (#21) |
 | A non-empty list, field paths, the checks themselves | Nothing | We write these |
@@ -95,8 +98,8 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 - [x] #2 The build (2026-12-10)
 - [x] #3 The agent setup (2026-12-10)
 - [x] #4 The error model (2026-12-10)
-- [ ] #5 Fields
-- [ ] #6 Collecting errors
+- [x] #5 Fields (2026-12-10)
+- [x] #6 Collecting errors (2026-12-10)
 - [ ] #7 Error paths
 - [ ] #8 String checks
 - [ ] #9 Number checks
@@ -106,20 +109,6 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 - [ ] #12 README and docs
 
 ## Planned
-
-### #5. Fields
-
-**Planned** · Errors
-
-`KProperty<T>.field` and `Field<T>`, as in commerce, with the reason for getting the `Field` first in its KDoc. A `field(name, check)` for a name that isn't a property, such as a map's key or a query parameter. Tagging a result that fails with an `Invalid` tags each of its errors, as commerce's `forField` did, and keeps them in an `Invalid`. Tagging works on any `ValidationFailure`, so one function covers both, where commerce needed a `@JvmName` overload.
-
-### #6. Collecting errors
-
-**Planned** · Errors
-
-`collect` over a list, and typed overloads, each accepting a check that fails with any `ValidationFailure`, and failing with an `Invalid`, for 2 to 20 checks. The list version is built on kotlin-result's `allOk`, `filterOk` and `filterErr`, with only the spreading of nested errors our own.
-
-kotlin-result's `zipOrAccumulate` does what the typed overloads do, but we can't build on it. It stops at 5 checks, where commerce's `Product.create` already uses 4. It returns a plain `List<E>`, not our non-empty type. It doesn't spread nested errors out, so a value with fields of its own would leave a group inside the list. And it takes each check as a lambda, which buys nothing, since it runs every one anyway. Using it for 2 to 5 and our own above would give one function two behaviours, so the overloads are all ours. They should be generated by a Gradle task into the build directory, or written once with a script and checked in with a test that it's up to date, rather than kept by hand, and without casting to `Any`. An `Invalid` from a check is spread out into the result's own, so its errors sit beside the others, as commerce's `ValidationErrors` were.
 
 ### #7. Error paths
 
@@ -131,13 +120,13 @@ A function that turns an error, or several, into a flat list of each leaf error 
 
 **Planned** · Checks
 
-`required` (trims, and refuses what's left empty), `maxLength`, `minLength`, `length` in a range, `matches` a pattern. Each is written with kotlin-result's `toErrorIf` rather than an `if` returning `Ok` or `Err`. Decide whether length counts characters or code points, and say so in the KDoc.
+`required` (trims, and refuses what's left empty), `maxLength`, `minLength`, `length` in a range, `matches` a pattern. Each is written with kotlin-result's `toErrorIf` rather than an `if` returning `Ok` or `Err`. Decide whether length counts characters or code points, and say so in the KDoc. Other libraries differ: Jakarta's `@Size` counts UTF-16 characters, so an emoji counts as 2, while YAVI and Hibernate's `@CodePointLength` count code points. Code points, with no normalising inside the check, are what a user would expect. Also decide which whitespace `required` trims, since Java's `String.isBlank` doesn't count a non-breaking space and Kotlin's `Char.isWhitespace` may (not yet checked).
 
 ### #9. Number checks
 
 **Planned** · Checks
 
-Generic over `Comparable`: `min`, `max`, `between`. Signs: `notNegative`, `positive`. For `BigDecimal`: `maxDecimalPlaces` and `maxWholeDigits`, with commerce's edge cases (trailing zeros don't count, an exponent does). `money` against a `Currency`, with commerce's limit on whole digits so `1e1000000000` can't take a huge amount of memory.
+Generic over `Comparable`: `min`, `max`, `between`. Signs: `notNegative`, `positive`. For `BigDecimal`: `maxDecimalPlaces` and `maxWholeDigits`, with commerce's edge cases (trailing zeros don't count, an exponent does). `money` against a `Currency`, with commerce's limit on whole digits so `1e1000000000` can't take a huge amount of memory. A `min` or `max` generic over `Comparable` takes `Double.compareTo`'s ordering, in which NaN is above every number, so it would let NaN pass `min` and fail `max`. Hibernate and YAVI fail NaN on every bound. Decide between overloads for `Double` and `Float`, or a `finite` check to chain first. Also decide whether exclusive bounds get names of their own or take a `ClosedRange` for `between`, since most libraries' bounds are inclusive but YAVI's and mvallim's `between` aren't.
 
 ### #24. Money
 
@@ -164,11 +153,15 @@ What doesn't carry over is what only suited a shop that sells in dollars: the `U
 
 Checks that read a string into a type: `uuid`, `languageTag` (strict, unlike `Locale.forLanguageTag`), `hasLanguage`, and probably `int`, `long`, `decimal`, `currency` and `instant`. Each refuses rather than quietly reading part of its input. Where the standard library answers `null` for bad input, such as `Uuid.parseOrNull` or `String.toIntOrNull`, use kotlin-result's `toResultOr`. Where it throws, catch only the exception that means bad input, never kotlin-result's `runCatching`, which catches everything.
 
+From other libraries: an empty string fails, where YAVI and Hibernate let it pass format checks. `uuid` accepts any version and either case, unlike Hibernate's `@UUID`, which refuses v7 by default. Dates are read with `ResolverStyle.STRICT`, so February 31 fails rather than becoming March 3. Decide whether `int` accepts a leading `+` and digits other than ASCII ones (Guava refuses both, Hibernate's `@Numeric` takes any Unicode digit), and whether `uuid` accepts the 32 digits without dashes.
+
 ### #12. README and docs
 
 **Planned** · Docs
 
 The README says what the library is for and shows a value type's factory and a multi-field `collect` in a few lines each. `docs/` explains the design: why checks return `Result`s, why errors are data, why `field` starts from a property, how several errors are collected, and how to turn errors into an API's answer. Dokka builds the API docs from KDoc, with each package described in `module.md`.
+
+`docs/always-valid-values.md` is written. It explains why checks build values rather than checking an object that already exists, compares the approach with other JVM libraries, and says what keeps a value valid. Link it from the README, and update its `Username` example to use `required` and `maxLength` once #8 is built.
 
 ## Proposed
 
@@ -179,6 +172,14 @@ The README says what the library is for and shows a value type's factory and a m
 Not part of the first version. Don't add publishing until the user says the library is mature. When it is, it would be `maven-publish` with sources and KDoc jars, a POM naming the Apache 2.0 licence, and somewhere to publish to, still to choose: Maven Central needs the `io.dfox` namespace verified and signed artifacts. Releases would be tagged, and CI would publish from a tag.
 
 **Decisions.** *2026-12-10: nothing is published until the library is mature.*
+
+### #23. Messages and translations, as a separate module
+
+**Proposed** · Messages · later
+
+The library stays free of human-readable text and of i18n: errors hold the values a message needs, and never the message. Turning errors into text, and translating it, would come later as a separate, optional module, such as `functional-validation-messages`, that a user adds only if they want it. The core never depends on it, and nothing in the core is shaped for it beyond what errors already hold. Don't build any of it, or add messages, locales or resource bundles to the core, until the user asks.
+
+**Decisions.** *2026-12-10: no human-readable errors in the core for now. Messages and i18n will be a separate, optional module, added later.*
 
 ### #20. Checking nullable values
 
@@ -198,10 +199,24 @@ Something such as `validate { val name = User::name.field(Username.of(name)).bin
 
 Checks that need I/O, such as a username that mustn't already be taken. kotlin-result-coroutines has `runSuspendCatching` and operators on `Flow`, but nothing for accumulating errors, so it wouldn't give us much. Commerce kept such checks in its services, not its validation, which may be the right answer here too.
 
+### #25. Checks against the current time
+
+**Proposed** · Checks
+
+`past`, `future`, `pastOrPresent` and `futureOrPresent`, which nearly every other library has, and perhaps `before` and `after` a given time. Each takes a `java.time.Clock`, with no default, so a test can fix the time. Limit them to `Instant`, `LocalDate`, `LocalDateTime`, `OffsetDateTime` and `ZonedDateTime`, since for a `LocalTime` "the future" wraps round at midnight. Their KDoc should say they don't belong in a value type's factory, since a value that passes today fails later, as `docs/always-valid-values.md` explains.
+
+### #26. More checks from other libraries
+
+**Proposed** · Checks
+
+A survey of about twenty Java and Kotlin libraries in December 2026 lists the checks they have that #8 to #11 and #25 don't, each with the libraries that have it and the decisions it needs. It's in `reports/JVM validation library checks.md`, with sources in `research_notes/`. The common ones are `email`, `url`, an IP address, digit counts for `BigDecimal`, `multipleOf`, no duplicates in a list, `oneOf`, string `startsWith`, `endsWith` and `contains`, and check digits such as Luhn and ISBN. Pick which to build. Checks that need data that changes, such as a list of top-level domains, IBAN formats, card prefixes or phone numbering, stay out or take the data from the caller.
+
+### #27. Reading stored values back
+
+**Proposed** · Docs
+
+A value type built only through its factory can't be read back from a database if its rules have got stricter since the value was saved, such as a maximum length lowered from 64 to 32. `docs/always-valid-values.md` says to only loosen a factory's rules, or to give the type a second way in for stored data. Decide whether the library should offer anything more, such as a recommended pattern in the README, or whether the docs are enough.
+
 ## Out of scope
 
-### #23. Messages and translations
-
-**Out of scope** · Errors
-
-Errors hold no messages. The caller owns the wording, and its language, as commerce's frontend did. The library only makes sure each error holds the values a message needs.
+Nothing has been decided against yet.

@@ -2,7 +2,6 @@ package io.dfox.validation
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class InvalidTest {
 
@@ -20,22 +19,22 @@ class InvalidTest {
     }
 
     @Test
-    fun `is made from a list of errors`() {
-        assertEquals(Invalid(Odd(1), Odd(3)), Invalid.of(listOf(Odd(1), Odd(3))))
+    fun `is made from one error`() {
+        assertEquals(Invalid(Odd(1)), Invalid.of(Odd(1)))
     }
 
     @Test
-    fun `is not made from an empty list`() {
-        assertNull(Invalid.of(emptyList()))
+    fun `is made from an invalid as it is`() {
+        assertEquals(Invalid(Odd(1), Odd(3)), Invalid.of(Invalid(Odd(1), Odd(3))))
     }
 
     @Test
-    fun `keeps its errors when the list it was made from changes`() {
-        val errors = mutableListOf<ValidationError>(Odd(1))
-        val invalid = Invalid.of(errors)
+    fun `joins another after its own errors`() {
+        assertEquals(Invalid(Odd(1), Odd(3), Odd(5)), Invalid(Odd(1)) + Invalid(Odd(3), Odd(5)))
+    }
 
-        errors.add(Odd(3))
-
-        assertEquals(listOf(Odd(1)), invalid?.errors)
+    @Test
+    fun `changes each error in order`() {
+        assertEquals(Invalid(Odd(3), Odd(5)), Invalid(Odd(1), Odd(3)).map { error -> Odd((error as Odd).actual + 2) })
     }
 }

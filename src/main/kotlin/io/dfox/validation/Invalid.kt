@@ -20,20 +20,37 @@ public data class Invalid private constructor(
      */
     public constructor(error: ValidationError, vararg more: ValidationError) : this(listOf(error) + more)
 
+    /**
+     * Changes each error, such as to tag it with a field.
+     *
+     * @param transform makes the new error from each old one
+     * @return an [Invalid] holding what [transform] made of each error, in the same order
+     */
+    internal fun map(transform: (ValidationError) -> ValidationError): Invalid =
+        Invalid(errors.map(transform))
+
+    /**
+     * Joins two [Invalid]s, such as those of two checks that both failed.
+     *
+     * @param other the errors to put after these
+     * @return an [Invalid] holding these errors, then [other]'s
+     */
+    internal operator fun plus(other: Invalid): Invalid =
+        Invalid(errors + other.errors)
+
     internal companion object {
 
         /**
-         * Makes an [Invalid] from a list of errors, if there are any.
+         * Makes an [Invalid] from any failure, so that it can be joined with others.
          *
-         * @param errors the errors, in order
-         * @return an [Invalid] holding a copy of [errors], or `null` if [errors] is empty
+         * @param failure what a check found wrong
+         * @return an [Invalid] holding [failure] if it's one error, or [failure] itself if it's
+         * already an [Invalid]
          */
-        fun of(errors: List<ValidationError>): Invalid? =
-            if (errors.isEmpty()) {
-                null
-            }
-            else {
-                Invalid(errors.toList())
+        fun of(failure: ValidationFailure): Invalid =
+            when (failure) {
+                is ValidationError -> Invalid(failure)
+                is Invalid -> failure
             }
     }
 }

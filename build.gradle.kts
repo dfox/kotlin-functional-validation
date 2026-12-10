@@ -27,6 +27,22 @@ kotlin {
     abiValidation()
 }
 
+// The typed collect functions, one for each number of checks, and their tests
+val generateCollectOverloads = tasks.register<GenerateCollectOverloads>("generateCollectOverloads") {
+    maxChecks = 20
+    mainDirectory = layout.buildDirectory.dir("generated/collect/main")
+    testDirectory = layout.buildDirectory.dir("generated/collect/test")
+}
+
+kotlin.sourceSets {
+    main {
+        kotlin.srcDir(generateCollectOverloads.flatMap { it.mainDirectory })
+    }
+    test {
+        kotlin.srcDir(generateCollectOverloads.flatMap { it.testDirectory })
+    }
+}
+
 dependencies {
     // Every check's signature exposes Result, so users get kotlin-result with the library
     api(libs.kotlin.result)
@@ -67,6 +83,8 @@ dokka {
         documentedVisibilities(VisibilityModifier.Public, VisibilityModifier.Protected)
         // Every declaration is documented, so one without KDoc fails the API docs
         reportUndocumented = true
+        // Dokka leaves out what's under build/generated, which is where the typed collect functions are
+        suppressGeneratedFiles = false
         sourceLink {
             localDirectory = layout.projectDirectory.dir("src")
             remoteUrl("https://github.com/dfox/functional-validation/tree/main/src")
