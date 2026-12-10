@@ -1,0 +1,28 @@
+public final class io/dfox/validation/FieldInvalid : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/String;Lio/dfox/validation/ValidationError;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/dfox/validation/ValidationError;
+	public final fun copy (Ljava/lang/String;Lio/dfox/validation/ValidationError;)Lio/dfox/validation/FieldInvalid;
+	public static synthetic fun copy$default (Lio/dfox/validation/FieldInvalid;Ljava/lang/String;Lio/dfox/validation/ValidationError;ILjava/lang/Object;)Lio/dfox/validation/FieldInvalid;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/dfox/validation/ValidationError;
+	public final fun getField ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/Invalid : io/dfox/validation/ValidationFailure {
+	public fun <init> (Lio/dfox/validation/ValidationError;[Lio/dfox/validation/ValidationError;)V
+	public final fun component1 ()Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getErrors ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/dfox/validation/ValidationError : io/dfox/validation/ValidationFailure {
+}
+
+public abstract interface class io/dfox/validation/ValidationFailure {
+}
+

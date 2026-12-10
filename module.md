@@ -1,0 +1,7 @@
+# Module functional-validation
+
+Validation functions that return a [kotlin-result](https://github.com/michaelbull/kotlin-result) `Result`, and the errors they return. A value type's factory is a few checks chained with `andThen`, and `collect` runs the checks of input with several fields together, so every problem is reported at once rather than only the first.
+
+# Package io.dfox.validation
+
+Each check takes a value and returns it, sometimes cleaned up, or the `ValidationError` that says what's wrong with it. An error holds only the values a message needs, such as the most characters a string may have and how many it had, and never the message itself, which is the caller's to write. A check of something with several parts fails with an `Invalid` holding every error it found, and `FieldInvalid` says which field an error is about.

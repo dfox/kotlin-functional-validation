@@ -1,0 +1,23 @@
+# Runs every check on each change: the tests, the source rules, coverage, the public API's dump and
+# the API docs
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew check
+      # The API docs, which fail on a missing KDoc or a link that doesn't resolve, and which check
+      # doesn't build
+      - run: ./gradlew dokkaGenerate

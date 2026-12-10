@@ -28,3 +28,13 @@ replay_pid*
 
 # IntelliJ IDEA project files
 .idea/
+
+# The Gradle wrapper runs the build without Gradle installed, so its jar is kept
+!gradle/wrapper/gradle-wrapper.jar
+
+# Gradle
+.gradle/
+build/
+
+# Personal Claude Code settings, which each person keeps for themselves
+.claude/settings.local.json

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew check:*)",
+      "Bash(./gradlew test:*)",
+      "Bash(./gradlew dokkaGenerate:*)",
+      "Bash(./gradlew updateKotlinAbi:*)",
+      "Bash(./gradlew koverHtmlReport:*)",
+      "Bash(./gradlew koverLog:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)"
+    ]
+  }
+}
