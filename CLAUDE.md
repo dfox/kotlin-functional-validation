@@ -62,5 +62,5 @@ These are the conventions for the library's Kotlin. Formatting follows the Kotli
 | Checks | Named for what must be true of the value, as a noun or adjective: `required`, `maxLength`, `notNegative`. A check that reads a string into a type is named for the type: `uuid`, `languageTag` |
 | Check parameters | The value first, then what it's checked against: `maxLength(string, length)` |
 | Errors | The condition that was found, in the past tense where it's an event: `MaxLengthExceeded`, `PatternMismatch`, `Required`. Properties are `expected` for the limit and `actual` for what was found |
-| Files | Checks grouped by what they check, such as `Strings.kt` and `Numbers.kt`, each with its errors beside it. Core types, such as `ValidationError` and `Field`, get a file of their own |
+| Files | Checks grouped by what they check, such as `Strings.kt` and `Collections.kt`, each with its errors beside it. Core types, such as `ValidationError` and `Field`, get a file of their own |
 | Packages | Everything is in `io.dfox.validation` until there's a reason to split. Packages must match their directory (enforced) |

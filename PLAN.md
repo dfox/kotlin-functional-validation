@@ -50,6 +50,7 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-11*: `notNull(value)` is written rather than only documented, though it's kotlin-result's `toResultOr` with `Required`, since every other library has a check by that name. It fails with `Required`, so a missing value and a blank string read the same. `optional(value) { check }` runs a check only when a value isn't `null`, and gives `Ok(null)` when it is, which kotlin-result has nothing for: its `transpose` goes the other way. Only `null` counts as left out; a caller turns a blank string into `null` first, such as with `ifBlank { null }`.
 - *2026-12-11*: the time checks are `past`, `pastOrPresent`, `future` and `futureOrPresent`, each for `Instant`, `LocalDate`, `LocalDateTime`, `OffsetDateTime` and `ZonedDateTime`, and each taking a `java.time.Clock` with no default. Not `LocalTime`, whose future wraps round at midnight. They fail with `NotPast`, `NotPastOrPresent`, `NotFuture` and `NotFutureOrPresent`, holding the time read from the clock as `expected`. Dates and local times are compared with now in the clock's zone, and times with an offset or zone as instants, so the same moment in two zones is equal. There's no `before` or `after` a given time, since `lessThan` and `greaterThan` already take any `Comparable`. They're in `Times.kt` beside `instant`, which moved there from `Instants.kt`.
 - *2026-12-11*: the first version matches the checks other libraries share (#28). `oneOf` and `notOneOf` take a `Set` and fail with `NotOneOf` and `Forbidden`, each throwing for an empty set, in `Membership.kt`. `enumValue<E>(string)` needs the exact name of an entry and fails with `UnknownEnumValue`, listing every name. `localDate` reads ISO 8601 dates only, with no pattern, and refuses a day that doesn't exist, failing with `InvalidDate`. `negative` and `notPositive` finish the signs, for the same types, failing with `NotNegative` and `Positive`. `email` checks only how an address is written: dot-atom words before the `@`, with no quoted parts; a domain of labels that needn't have a dot, as Hibernate Validator allows `ada@localhost`; international domains through `java.net.IDN`, counted in their ASCII form; at most 254 characters, and 64 before the `@`; no IP address in brackets and no list of top-level domains. It fails with `InvalidEmail`, in `Emails.kt`.
+- *2026-12-11*: the first version is finished (#1). The README lists every check with its error and shows a value type and a form, and `docs/` explains the design in six pages, read in order: always-valid values, checks returning results, errors as data, collecting errors, fields and paths, and answering an API request. Their examples were compiled and run before they were written in.
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
@@ -97,37 +98,11 @@ We read kotlin-result 2.3.1, the latest release, on 2026-12-10, to find what the
 
 ## In progress
 
-### #1. Building the first version
-
-**In progress** · Everything
-
-The order to build in. Each step is its own item, and the steps before #4 settle what the rest depend on. Tick a step off here, and delete its item, when it's done. Publishing (#13) isn't part of the first version.
-
-- [x] Answer the questions to decide (2026-12-10, recorded in [Decisions so far](#decisions-so-far))
-- [x] #2 The build (2026-12-10)
-- [x] #3 The agent setup (2026-12-10)
-- [x] #4 The error model (2026-12-10)
-- [x] #5 Fields (2026-12-10)
-- [x] #6 Collecting errors (2026-12-10)
-- [x] #7 Error paths (2026-12-10)
-- [x] #8 String checks (2026-12-10)
-- [x] #9 Number checks (2026-12-10)
-- [x] #10 Collection and map checks (2026-12-11)
-- [x] #11 Parsing checks (2026-12-11)
-- [x] #20 Checking nullable values (2026-12-11)
-- [x] #25 Checks against the current time (2026-12-11)
-- [x] #28 Checks every library shares (2026-12-11)
-- [ ] #12 README and docs
+Nothing is in progress. The first version, #1, was finished on 2026-12-11.
 
 ## Planned
 
-### #12. README and docs
-
-**Planned** · Docs
-
-The README says what the library is for and shows a value type's factory and a multi-field `collect` in a few lines each. `docs/` explains the design: why checks return `Result`s, why errors are data, why `field` starts from a property, how several errors are collected, and how to turn errors into an API's answer. Dokka builds the API docs from KDoc, with each package described in `module.md`.
-
-`docs/always-valid-values.md` is written. It explains why checks build values rather than checking an object that already exists, compares the approach with other JVM libraries, and says what keeps a value valid. Link it from the README. Its `Username` example uses `required` and `maxLength` (2026-12-10).
+Nothing is planned. Pick from [Proposed](#proposed) with the user.
 
 ## Proposed
 
