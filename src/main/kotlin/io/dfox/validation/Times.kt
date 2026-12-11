@@ -39,6 +39,32 @@ public fun instant(string: String): Result<Instant, InvalidInstant> =
         Err(InvalidInstant(string))
     }
 
+/**
+ * A string wasn't a date.
+ *
+ * @property actual the string as it was given
+ */
+public data class InvalidDate(
+    val actual: String
+) : ValidationError
+
+/**
+ * Reads a date in ISO 8601, such as `2026-12-11`, with no time or offset. A date that doesn't exist,
+ * such as February 31 or February 29 in a year that isn't a leap year, is refused rather than moved
+ * to another day.
+ *
+ * @param string the text to read
+ * @return the date [string] names, or [InvalidDate] if it isn't one
+ */
+public fun localDate(string: String): Result<LocalDate, InvalidDate> =
+    try {
+        // The ISO format resolves strictly, so it refuses a day that doesn't exist
+        Ok(LocalDate.parse(string))
+    }
+    catch (_: DateTimeException) {
+        Err(InvalidDate(string))
+    }
+
 // The time checks. Each reads now from a Clock the caller passes, with no default, so a test can fix
 // the time. A value that passes one today can fail it tomorrow, so they check input, such as a date of
 // birth in a request, and don't belong in a value type's factory: see docs/always-valid-values.md.

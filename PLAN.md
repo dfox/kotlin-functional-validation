@@ -49,6 +49,7 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-11*: the parsing checks are `int` and `long` (`InvalidInteger`), `decimal` (`InvalidDecimal`), `uuid` (`InvalidUuid`), `languageTag` (`InvalidLanguageTag`), `hasLanguage` (`LanguageMissing`), `currency` (`UnknownCurrency`) and `instant` (`InvalidInstant`). None trims, so untidy input has `required` chained in front, and each refuses an empty string. `int`, `long` and `decimal` take ASCII digits with an optional leading `-` and nothing else: no `+`, as Guava refuses it, and no digits from other scripts, which Kotlin's `toIntOrNull` would quietly accept. Too big a number for the type is the same `InvalidInteger`. `decimal` takes no exponent, so `1E+1000000000` can't cost memory, and keeps the places it was written with. `uuid` takes any version and either case, but only the form with dashes. `languageTag` keeps the whole tag, extensions included, where commerce dropped them. `currency` takes an upper-case ISO 4217 code, from the JDK's data. `instant` needs an offset and refuses a date that doesn't exist. Each check that needs `java.*` is in a file of its own: `Locales.kt`, `Times.kt` and `Decimals.kt`.
 - *2026-12-11*: `notNull(value)` is written rather than only documented, though it's kotlin-result's `toResultOr` with `Required`, since every other library has a check by that name. It fails with `Required`, so a missing value and a blank string read the same. `optional(value) { check }` runs a check only when a value isn't `null`, and gives `Ok(null)` when it is, which kotlin-result has nothing for: its `transpose` goes the other way. Only `null` counts as left out; a caller turns a blank string into `null` first, such as with `ifBlank { null }`.
 - *2026-12-11*: the time checks are `past`, `pastOrPresent`, `future` and `futureOrPresent`, each for `Instant`, `LocalDate`, `LocalDateTime`, `OffsetDateTime` and `ZonedDateTime`, and each taking a `java.time.Clock` with no default. Not `LocalTime`, whose future wraps round at midnight. They fail with `NotPast`, `NotPastOrPresent`, `NotFuture` and `NotFutureOrPresent`, holding the time read from the clock as `expected`. Dates and local times are compared with now in the clock's zone, and times with an offset or zone as instants, so the same moment in two zones is equal. There's no `before` or `after` a given time, since `lessThan` and `greaterThan` already take any `Comparable`. They're in `Times.kt` beside `instant`, which moved there from `Instants.kt`.
+- *2026-12-11*: the first version matches the checks other libraries share (#28). `oneOf` and `notOneOf` take a `Set` and fail with `NotOneOf` and `Forbidden`, each throwing for an empty set, in `Membership.kt`. `enumValue<E>(string)` needs the exact name of an entry and fails with `UnknownEnumValue`, listing every name. `localDate` reads ISO 8601 dates only, with no pattern, and refuses a day that doesn't exist, failing with `InvalidDate`. `negative` and `notPositive` finish the signs, for the same types, failing with `NotNegative` and `Positive`. `email` checks only how an address is written: dot-atom words before the `@`, with no quoted parts; a domain of labels that needn't have a dot, as Hibernate Validator allows `ada@localhost`; international domains through `java.net.IDN`, counted in their ASCII form; at most 254 characters, and 64 before the `@`; no IP address in brackets and no list of top-level domains. It fails with `InvalidEmail`, in `Emails.kt`.
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
@@ -115,24 +116,10 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 - [x] #11 Parsing checks (2026-12-11)
 - [x] #20 Checking nullable values (2026-12-11)
 - [x] #25 Checks against the current time (2026-12-11)
-- [ ] #28 Checks every library shares
+- [x] #28 Checks every library shares (2026-12-11)
 - [ ] #12 README and docs
 
 ## Planned
-
-### #28. Checks every library shares
-
-**Planned** · Checks
-
-The checks that the survey in `reports/JVM validation library checks.md` rates as core, or that are among Jakarta Validation's 22 built-in constraints, and that #8 to #11, #20 and #25 don't cover. With them, the first version matches the set nearly every other library has. The checks the survey rates as common stay in #26.
-
-- **`oneOf(value, allowed: Set<T>)` and `notOneOf(value, forbidden: Set<T>)`**, failing with `NotOneOf(expected, actual)` and `OneOf(expected, actual)` or similar. An empty set is a bug and throws, as in YAVI. Membership is `equals`, so the KDoc says `BigDecimal("1.0")` isn't `1.00`.
-- **`enumValue<E>(string)`**, reading the exact name of an enum's entry and failing with an error that lists the names allowed. Decide whether case matters.
-- **`localDate(string)`**, reading ISO 8601 dates such as `2026-12-11` with `ResolverStyle.STRICT`, so February 31 fails. Decide whether to take a pattern too, which needs `uuuu` rather than `yyyy` under `STRICT`, and throws for a bad pattern.
-- **`negative` and `notPositive`**, to finish the signs beside `positive` and `notNegative`, for the same types, with errors to match.
-- **`email(string)`**, syntax only, with no list of top-level domains, which goes stale. Decide how strict to be: Hibernate Validator accepts a domain without a dot, and the survey suggests needing one; whether to accept international domain names, through `java.net.IDN`; and the longest length. Its KDoc says it can't tell whether the address exists.
-
-**Decisions.** *2026-12-11: the first version reaches parity with the checks other libraries share, through #20, #25 and this item, before the README and docs (#12).*
 
 ### #12. README and docs
 
@@ -190,7 +177,7 @@ Checks that need I/O, such as a username that mustn't already be taken. kotlin-r
 
 **Proposed** · Checks
 
-A survey of about twenty Java and Kotlin libraries in December 2026 lists the checks they have that #8 to #11, #20, #25 and #28 don't, each with the libraries that have it and the decisions it needs. It's in `reports/JVM validation library checks.md`, with sources in `research_notes/`. The common ones are `url`, an IP address, `multipleOf`, string `startsWith`, `endsWith` and `contains`, and check digits such as Luhn and ISBN. Pick which to build. Checks that need data that changes, such as a list of top-level domains, IBAN formats, card prefixes or phone numbering, stay out or take the data from the caller.
+A survey of about twenty Java and Kotlin libraries in December 2026 lists the checks they have that the first version doesn't, each with the libraries that have it and the decisions it needs. It's in `reports/JVM validation library checks.md`, with sources in `research_notes/`. The common ones are `url`, an IP address, `multipleOf`, string `startsWith`, `endsWith` and `contains`, and check digits such as Luhn and ISBN. Pick which to build. Checks that need data that changes, such as a list of top-level domains, IBAN formats, card prefixes or phone numbering, stay out or take the data from the caller.
 
 ### #27. Reading stored values back
 

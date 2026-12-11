@@ -78,8 +78,12 @@ public final class io/dfox/validation/DecimalsKt {
 	public static final fun decimal (Ljava/lang/String;)Ljava/lang/Object;
 	public static final fun maxDecimalPlaces (Ljava/math/BigDecimal;I)Ljava/lang/Object;
 	public static final fun maxWholeDigits (Ljava/math/BigDecimal;I)Ljava/lang/Object;
+	public static final fun negative (Ljava/math/BigDecimal;)Ljava/lang/Object;
+	public static final fun negative (Ljava/math/BigInteger;)Ljava/lang/Object;
 	public static final fun notNegative (Ljava/math/BigDecimal;)Ljava/lang/Object;
 	public static final fun notNegative (Ljava/math/BigInteger;)Ljava/lang/Object;
+	public static final fun notPositive (Ljava/math/BigDecimal;)Ljava/lang/Object;
+	public static final fun notPositive (Ljava/math/BigInteger;)Ljava/lang/Object;
 	public static final fun positive (Ljava/math/BigDecimal;)Ljava/lang/Object;
 	public static final fun positive (Ljava/math/BigInteger;)Ljava/lang/Object;
 }
@@ -93,6 +97,10 @@ public final class io/dfox/validation/Duplicated : io/dfox/validation/Validation
 	public final fun getActual ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/EmailsKt {
+	public static final fun email (Ljava/lang/String;)Ljava/lang/Object;
 }
 
 public final class io/dfox/validation/Empty : io/dfox/validation/ValidationError {
@@ -161,6 +169,19 @@ public final class io/dfox/validation/FloatingPointKt {
 	public static final fun lessThan (FF)Ljava/lang/Object;
 }
 
+public final class io/dfox/validation/Forbidden : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/util/Set;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/util/Set;Ljava/lang/Object;)Lio/dfox/validation/Forbidden;
+	public static synthetic fun copy$default (Lio/dfox/validation/Forbidden;Ljava/util/Set;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/Forbidden;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/Object;
+	public final fun getExpected ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/dfox/validation/Invalid : io/dfox/validation/ValidationFailure {
 	public fun <init> (Lio/dfox/validation/ValidationError;[Lio/dfox/validation/ValidationError;)V
 	public final fun component1 ()Ljava/util/List;
@@ -170,11 +191,33 @@ public final class io/dfox/validation/Invalid : io/dfox/validation/ValidationFai
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/InvalidDate : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/dfox/validation/InvalidDate;
+	public static synthetic fun copy$default (Lio/dfox/validation/InvalidDate;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/InvalidDate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/dfox/validation/InvalidDecimal : io/dfox/validation/ValidationError {
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun copy (Ljava/lang/String;)Lio/dfox/validation/InvalidDecimal;
 	public static synthetic fun copy$default (Lio/dfox/validation/InvalidDecimal;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/InvalidDecimal;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/InvalidEmail : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/dfox/validation/InvalidEmail;
+	public static synthetic fun copy$default (Lio/dfox/validation/InvalidEmail;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/InvalidEmail;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActual ()Ljava/lang/String;
 	public fun hashCode ()I
@@ -318,6 +361,11 @@ public final class io/dfox/validation/MaxWholeDigitsExceeded : io/dfox/validatio
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/MembershipKt {
+	public static final fun notOneOf (Ljava/lang/Object;Ljava/util/Set;)Ljava/lang/Object;
+	public static final fun oneOf (Ljava/lang/Object;Ljava/util/Set;)Ljava/lang/Object;
+}
+
 public final class io/dfox/validation/MinLengthNotMet : io/dfox/validation/ValidationError {
 	public fun <init> (II)V
 	public final fun component1 ()I
@@ -407,6 +455,30 @@ public final class io/dfox/validation/NotLessThan : io/dfox/validation/Validatio
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/NotNegative : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lio/dfox/validation/NotNegative;
+	public static synthetic fun copy$default (Lio/dfox/validation/NotNegative;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/NotNegative;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/NotOneOf : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/util/Set;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/util/Set;Ljava/lang/Object;)Lio/dfox/validation/NotOneOf;
+	public static synthetic fun copy$default (Lio/dfox/validation/NotOneOf;Ljava/util/Set;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/NotOneOf;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/Object;
+	public final fun getExpected ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/dfox/validation/NotPast : io/dfox/validation/ValidationError {
 	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;)V
 	public final fun component1 ()Ljava/lang/Object;
@@ -481,6 +553,17 @@ public final class io/dfox/validation/PatternMismatch : io/dfox/validation/Valid
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/Positive : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lio/dfox/validation/Positive;
+	public static synthetic fun copy$default (Lio/dfox/validation/Positive;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/Positive;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/dfox/validation/Required : io/dfox/validation/ValidationError {
 	public static final field INSTANCE Lio/dfox/validation/Required;
 	public fun equals (Ljava/lang/Object;)Z
@@ -489,10 +572,18 @@ public final class io/dfox/validation/Required : io/dfox/validation/ValidationEr
 }
 
 public final class io/dfox/validation/SignsKt {
+	public static final fun negative (D)Ljava/lang/Object;
+	public static final fun negative (F)Ljava/lang/Object;
+	public static final fun negative (I)Ljava/lang/Object;
+	public static final fun negative (J)Ljava/lang/Object;
 	public static final fun notNegative (D)Ljava/lang/Object;
 	public static final fun notNegative (F)Ljava/lang/Object;
 	public static final fun notNegative (I)Ljava/lang/Object;
 	public static final fun notNegative (J)Ljava/lang/Object;
+	public static final fun notPositive (D)Ljava/lang/Object;
+	public static final fun notPositive (F)Ljava/lang/Object;
+	public static final fun notPositive (I)Ljava/lang/Object;
+	public static final fun notPositive (J)Ljava/lang/Object;
 	public static final fun positive (D)Ljava/lang/Object;
 	public static final fun positive (F)Ljava/lang/Object;
 	public static final fun positive (I)Ljava/lang/Object;
@@ -532,6 +623,7 @@ public final class io/dfox/validation/TimesKt {
 	public static final fun futureOrPresent (Ljava/time/OffsetDateTime;Ljava/time/Clock;)Ljava/lang/Object;
 	public static final fun futureOrPresent (Ljava/time/ZonedDateTime;Ljava/time/Clock;)Ljava/lang/Object;
 	public static final fun instant (Ljava/lang/String;)Ljava/lang/Object;
+	public static final fun localDate (Ljava/lang/String;)Ljava/lang/Object;
 	public static final fun past (Ljava/time/Instant;Ljava/time/Clock;)Ljava/lang/Object;
 	public static final fun past (Ljava/time/LocalDate;Ljava/time/Clock;)Ljava/lang/Object;
 	public static final fun past (Ljava/time/LocalDateTime;Ljava/time/Clock;)Ljava/lang/Object;
@@ -551,6 +643,19 @@ public final class io/dfox/validation/UnknownCurrency : io/dfox/validation/Valid
 	public static synthetic fun copy$default (Lio/dfox/validation/UnknownCurrency;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/UnknownCurrency;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActual ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/UnknownEnumValue : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;)Lio/dfox/validation/UnknownEnumValue;
+	public static synthetic fun copy$default (Lio/dfox/validation/UnknownEnumValue;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/UnknownEnumValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public final fun getExpected ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

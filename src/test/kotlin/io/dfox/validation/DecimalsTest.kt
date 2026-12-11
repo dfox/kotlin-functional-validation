@@ -111,4 +111,20 @@ class DecimalsTest {
     fun `decimal refuses an empty string`() {
         assertEquals(Err(InvalidDecimal("")), decimal(""))
     }
+
+    @Test
+    fun `negative passes below zero and refuses zero for big numbers`() {
+        assertEquals(Ok(BigDecimal("-0.01")), negative(BigDecimal("-0.01")))
+        assertEquals(Err(NotNegative(BigDecimal("0.00"))), negative(BigDecimal("0.00")))
+        assertEquals(Ok(BigInteger.ONE.negate()), negative(BigInteger.ONE.negate()))
+        assertEquals(Err(NotNegative(BigInteger.ZERO)), negative(BigInteger.ZERO))
+    }
+
+    @Test
+    fun `not positive passes zero and refuses above it for big numbers`() {
+        assertEquals(Ok(BigDecimal("0.00")), notPositive(BigDecimal("0.00")))
+        assertEquals(Err(Positive(BigDecimal("0.01"))), notPositive(BigDecimal("0.01")))
+        assertEquals(Ok(BigInteger.ZERO), notPositive(BigInteger.ZERO))
+        assertEquals(Err(Positive(BigInteger.ONE)), notPositive(BigInteger.ONE))
+    }
 }

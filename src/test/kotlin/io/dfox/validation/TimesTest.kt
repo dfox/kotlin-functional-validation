@@ -126,4 +126,27 @@ class TimesTest {
 
         assertEquals(Err(NotPast(expected = noonInUtc, actual = noonInTokyo)), past(noonInTokyo, clock))
     }
+
+    @Test
+    fun `local date reads an ISO date`() {
+        assertEquals(Ok(LocalDate.of(2026, 12, 11)), localDate("2026-12-11"))
+    }
+
+    @Test
+    fun `local date refuses a day that doesn't exist`() {
+        assertEquals(Err(InvalidDate("2026-02-31")), localDate("2026-02-31"))
+    }
+
+    @Test
+    fun `local date reads February 29 only in a leap year`() {
+        assertEquals(Ok(LocalDate.of(2028, 2, 29)), localDate("2028-02-29"))
+        assertEquals(Err(InvalidDate("2026-02-29")), localDate("2026-02-29"))
+    }
+
+    @Test
+    fun `local date refuses another format, a time and an empty string`() {
+        assertEquals(Err(InvalidDate("11/12/2026")), localDate("11/12/2026"))
+        assertEquals(Err(InvalidDate("2026-12-11T09:30")), localDate("2026-12-11T09:30"))
+        assertEquals(Err(InvalidDate("")), localDate(""))
+    }
 }

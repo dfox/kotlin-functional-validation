@@ -51,4 +51,49 @@ class SignsTest {
         assertEquals(Err(NotPositive(-0.0f)), positive(-0.0f))
         assertEquals(Err(NotPositive(Float.NaN)), positive(Float.NaN))
     }
+
+    @Test
+    fun `negative passes minus one and refuses zero for ints and longs`() {
+        assertEquals(Ok(-1), negative(-1))
+        assertEquals(Err(NotNegative(0)), negative(0))
+        assertEquals(Ok(-1L), negative(-1L))
+        assertEquals(Err(NotNegative(0L)), negative(0L))
+    }
+
+    @Test
+    fun `negative passes a small negative for doubles and floats`() {
+        assertEquals(Ok(-0.1), negative(-0.1))
+        assertEquals(Ok(-0.1f), negative(-0.1f))
+    }
+
+    @Test
+    fun `negative refuses minus zero and NaN for doubles and floats`() {
+        assertEquals(Err(NotNegative(-0.0)), negative(-0.0))
+        assertEquals(Err(NotNegative(Double.NaN)), negative(Double.NaN))
+        assertEquals(Err(NotNegative(-0.0f)), negative(-0.0f))
+        assertEquals(Err(NotNegative(Float.NaN)), negative(Float.NaN))
+    }
+
+    @Test
+    fun `not positive passes zero and refuses one for ints and longs`() {
+        assertEquals(Ok(0), notPositive(0))
+        assertEquals(Err(Positive(1)), notPositive(1))
+        assertEquals(Ok(0L), notPositive(0L))
+        assertEquals(Err(Positive(1L)), notPositive(1L))
+    }
+
+    @Test
+    fun `not positive passes zero and minus zero for doubles and floats`() {
+        assertEquals(Ok(0.0), notPositive(0.0))
+        assertEquals(Ok(-0.0), notPositive(-0.0))
+        assertEquals(Ok(-0.0f), notPositive(-0.0f))
+    }
+
+    @Test
+    fun `not positive refuses a small positive and NaN for doubles and floats`() {
+        assertEquals(Err(Positive(0.1)), notPositive(0.1))
+        assertEquals(Err(Positive(Double.NaN)), notPositive(Double.NaN))
+        assertEquals(Err(Positive(0.1f)), notPositive(0.1f))
+        assertEquals(Err(Positive(Float.NaN)), notPositive(Float.NaN))
+    }
 }

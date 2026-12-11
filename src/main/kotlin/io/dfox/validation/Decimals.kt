@@ -45,6 +45,42 @@ public fun positive(value: BigInteger): Result<BigInteger, NotPositive<BigIntege
     Ok(value).toErrorUnless({ it.signum() > 0 }) { NotPositive(value) }
 
 /**
+ * Checks that a number is below zero.
+ *
+ * @param value the number to check
+ * @return [value] unchanged, or [NotNegative] if it's zero or above
+ */
+public fun negative(value: BigDecimal): Result<BigDecimal, NotNegative<BigDecimal>> =
+    Ok(value).toErrorUnless({ it.signum() < 0 }) { NotNegative(value) }
+
+/**
+ * Checks that a number is below zero.
+ *
+ * @param value the number to check
+ * @return [value] unchanged, or [NotNegative] if it's zero or above
+ */
+public fun negative(value: BigInteger): Result<BigInteger, NotNegative<BigInteger>> =
+    Ok(value).toErrorUnless({ it.signum() < 0 }) { NotNegative(value) }
+
+/**
+ * Checks that a number isn't above zero.
+ *
+ * @param value the number to check
+ * @return [value] unchanged, or [Positive] if it's above zero
+ */
+public fun notPositive(value: BigDecimal): Result<BigDecimal, Positive<BigDecimal>> =
+    Ok(value).toErrorUnless({ it.signum() <= 0 }) { Positive(value) }
+
+/**
+ * Checks that a number isn't above zero.
+ *
+ * @param value the number to check
+ * @return [value] unchanged, or [Positive] if it's above zero
+ */
+public fun notPositive(value: BigInteger): Result<BigInteger, Positive<BigInteger>> =
+    Ok(value).toErrorUnless({ it.signum() <= 0 }) { Positive(value) }
+
+/**
  * A number had more decimal places than it may.
  *
  * @property expected the most places it may have

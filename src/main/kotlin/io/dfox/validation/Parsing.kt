@@ -5,6 +5,7 @@ import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.toErrorUnless
 import com.github.michaelbull.result.toResultOr
+import kotlin.enums.enumEntries
 import kotlin.uuid.Uuid
 
 // Kotlin's own `toIntOrNull` accepts a leading `+` and digits from any script, such as `١٢٣`, so
@@ -64,3 +65,26 @@ public data class InvalidUuid(
  */
 public fun uuid(string: String): Result<Uuid, InvalidUuid> =
     Uuid.parseHexDashOrNull(string).toResultOr { InvalidUuid(string) }
+
+/**
+ * A string wasn't the name of one of an enum's entries.
+ *
+ * @property expected the names of the entries, in the order they're declared
+ * @property actual the string as it was given
+ */
+public data class UnknownEnumValue(
+    val expected: List<String>,
+    val actual: String
+) : ValidationError
+
+/**
+ * Reads the name of one of the entries of the enum [E], such as `ACTIVE` for a `Status`, as in
+ * `enumValue<Status>(string)`. The name must match exactly, so `active` is refused. Where a client
+ * sends another case, change it first, such as with `uppercase()`.
+ *
+ * @param string the text to read
+ * @return the entry [string] names, or [UnknownEnumValue] listing every name if it names none
+ */
+public inline fun <reified E : Enum<E>> enumValue(string: String): Result<E, UnknownEnumValue> =
+    enumEntries<E>().find { entry -> entry.name == string }
+        .toResultOr { UnknownEnumValue(enumEntries<E>().map { entry -> entry.name }, string) }

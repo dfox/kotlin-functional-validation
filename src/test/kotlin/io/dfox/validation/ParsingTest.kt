@@ -90,4 +90,21 @@ class ParsingTest {
         assertEquals(Err(InvalidUuid("")), uuid(""))
         assertEquals(Err(InvalidUuid("550e8400-e29b-41d4-a716-44665544000")), uuid("550e8400-e29b-41d4-a716-44665544000"))
     }
+
+    private enum class Status { ACTIVE, SUSPENDED }
+
+    @Test
+    fun `enum value reads the exact name of an entry`() {
+        assertEquals(Ok(Status.SUSPENDED), enumValue<Status>("SUSPENDED"))
+    }
+
+    @Test
+    fun `enum value refuses another case and lists every name`() {
+        assertEquals(Err(UnknownEnumValue(listOf("ACTIVE", "SUSPENDED"), "active")), enumValue<Status>("active"))
+    }
+
+    @Test
+    fun `enum value refuses an empty string`() {
+        assertEquals(Err(UnknownEnumValue(listOf("ACTIVE", "SUSPENDED"), "")), enumValue<Status>(""))
+    }
 }
