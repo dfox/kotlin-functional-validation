@@ -45,17 +45,19 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-10*: `failure.flatten()` turns any failure into a list of `ErrorAt(path, error)`, one for each error, in order. The path is a list of field names, outermost first, and empty for an error never tagged with a field. It's a list rather than a string, so the caller picks the separator, and it holds no text, so it stays in the core rather than the messages module (#23).
 - *2026-12-10*: string lengths are counted in code points, so an emoji counts as one, with no normalising first, so a letter and a separate accent count as two. The count is our own rather than Java's `codePointCount`, to keep the checks free of `java.*`, and a test holds it to Java's. `required` trims what Kotlin's `Char.isWhitespace` calls whitespace, which includes a non-breaking space. The string checks are `required`, `maxLength`, `minLength`, `length` in a range and `matches`, failing with `Required`, `MaxLengthExceeded`, `MinLengthNotMet`, `LengthOutOfRange` and `PatternMismatch`.
 - *2026-12-10*: number bounds include their limit by default: `atLeast`, `atMost` and `between`, which takes a `ClosedRange` such as `1..10`. The exclusive ones have names of their own, `greaterThan` and `lessThan`, rather than a flag. They're `atLeast` and `atMost` rather than `min` and `max`, which read as `kotlin.math.min`. `Double` and `Float` have overloads that compare the numbers themselves, so NaN fails every bound and -0.0 equals 0.0, and Kotlin picks them over the generic ones. A NaN limit is a bug and throws. `notNegative` and `positive` cover `Int`, `Long`, `Double`, `Float`, `BigDecimal` and `BigInteger`, and `maxDecimalPlaces` and `maxWholeDigits` cover `BigDecimal`, in `Decimals.kt` beside the other checks that need `java.math`.
+- *2026-12-11*: the collection checks are `notEmpty`, `maxSize`, `minSize` and `size` in a range, each for a `Collection` and for a `Map`, failing with `Empty`, `MaxSizeExceeded`, `MinSizeNotMet` and `SizeOutOfRange`, and each returning what it's given with its own type. `containsKey` fails with `KeyMissing`. Commerce's `uniqueKey`, which checked one key against the others, became `distinct` and `distinctBy` over the whole collection, failing with one `Duplicated` that lists each repeated element or key once, in the order it first appeared, as Hibernate Validator and YAVI report duplicates. `each` runs a check on every element of a list and `eachValue` on every value of a map, collecting every error, each tagged with its index or the key's `toString` as a field, so `flatten` gives paths such as `items`, `2`, `quantity`.
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
-- *2026-12-10*: commerce's domain types don't come across, such as `Sku` or `Product`. The library holds checks and errors, and its examples and tests use neutral types of their own, such as a `Username` or a `User`. The one exception is a `Money` type (#24), which is general enough to belong in a library.
+- *2026-12-10*: commerce's domain types don't come across, such as `Sku` or `Product`. The library holds checks and errors, and its examples and tests use neutral types of their own, such as a `Username` or a `User`. That includes `Money`: the library has no money type of its own (see below).
+- *2026-12-11*: no money type of our own, following the other libraries. None of those surveyed defines one: Hibernate Validator and Valiktor check JavaMoney's `MonetaryAmount` (and Valiktor Joda-Money's `Money`) from another library. Checks for an existing money type would come later as a separate, optional module (#24), so the core doesn't depend on a money library. The core's `BigDecimal` checks, `maxDecimalPlaces`, `maxWholeDigits` and the signs and bounds, already cover an amount held as a number.
 - *2026-12-10*: commerce doesn't move onto this library for now, and the two stay separate. So we're free to rename and reshape anything from commerce, and the first version doesn't have to cover everything commerce uses.
 
 ## What we keep from commerce-validation
 
 This is the design we start from, so a later session doesn't have to read commerce to know it. Commerce doesn't use this library and stays separate, so names and shapes here can change wherever there's a reason.
 
-- **A check is a plain function** that takes a value and returns `Result<T, SomeError>`: the value, sometimes cleaned up (`required` trims it, `money` sets its scale), or a small data class saying what's wrong, with the expected and actual values a message needs. No exceptions, no annotations, no reflection beyond a property's name.
+- **A check is a plain function** that takes a value and returns `Result<T, SomeError>`: the value, sometimes cleaned up (`required` trims it), or a small data class saying what's wrong, with the expected and actual values a message needs. No exceptions, no annotations, no reflection beyond a property's name.
 - **Checks chain with kotlin-result's `andThen`**, so a value type's factory is a few lines, such as a `Username`'s: `maxLength(value, 32).andThen { matches(value, FORMAT) }.map(::Username)`.
 - **Errors are data, not messages.** The caller owns the wording, so an error holds only what's needed to write one, such as `MaxLengthExceeded(expected, actual)`. Commerce turned them into API problems with a stable code and the field's path.
 - **`FieldInvalid` says which field an error is about**, and nests, so an error in the Spanish name is `FieldInvalid("translations", FieldInvalid("es", FieldInvalid("name", Required)))`, which reads as `translations.es.name`.
@@ -106,32 +108,11 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 - [x] #7 Error paths (2026-12-10)
 - [x] #8 String checks (2026-12-10)
 - [x] #9 Number checks (2026-12-10)
-- [ ] #24 Money
-- [ ] #10 Collection and map checks
+- [x] #10 Collection and map checks (2026-12-11)
 - [ ] #11 Parsing checks
 - [ ] #12 README and docs
 
 ## Planned
-
-### #24. Money
-
-**Planned** · Types
-
-An amount of money in a currency, made through a validating `Money.of(amount, currency)` built on a `money(amount, currency)` check, as commerce's `Money` is. The check moved here from #9: as in commerce, it chains `maxWholeDigits` with a limit of 30, so an input such as `1E+1000000000` can't take a huge amount of memory to make exact, then `maxDecimalPlaces` for the currency, and sets the scale to the currency's places. Its design carries over: a private constructor, `@ConsistentCopyVisibility` so `copy` can't get around it, and the amount always held to the currency's number of decimal places, so arithmetic is exact and amounts that are equal are `equals`, which `BigDecimal` alone doesn't promise for `19.9` and `19.90`. `zero(currency)` can't fail, so it returns a `Money` directly.
-
-What doesn't carry over is what only suited a shop that sells in dollars: the `USD` constant and the `usd` factories. Ask about these before building:
-
-- **Negative amounts.** Commerce's never were, since a price can't be. A library's users may need refunds or balances. One choice is to allow them in `Money` and keep `notNegative` as a check a caller chains on.
-- **Arithmetic across currencies.** Commerce's `plus` and `minus` threw for another currency, since only a bug could cause it there. A library's caller might add amounts that came from input, so a mismatch may need to be a `Result` with an error such as `CurrencyMismatch`.
-- **What arithmetic to offer.** Commerce had `plus`, `minus` and `times` by a quantity. Division, splitting and percentages need rounding rules, and may be out of scope.
-- **Currencies with no fixed number of decimal places**, such as gold (`XAU`), whose `defaultFractionDigits` is -1. Commerce never met one, and setting a scale of -1 would be wrong. Refuse them with an error, or take the places from the caller.
-- **A minor-unit factory**, such as `ofMinor(cents, currency)` in place of commerce's `usd(cents)`.
-
-### #10. Collection and map checks
-
-**Planned** · Checks
-
-`containsKey`, `uniqueKey`, `notEmpty`, `maxSize`, `minSize`, and checking every element of a list or every value of a map, tagging each error with its index or key, so a path reads `items.2.quantity`.
 
 ### #11. Parsing checks
 
@@ -166,6 +147,20 @@ Not part of the first version. Don't add publishing until the user says the libr
 The library stays free of human-readable text and of i18n: errors hold the values a message needs, and never the message. Turning errors into text, and translating it, would come later as a separate, optional module, such as `functional-validation-messages`, that a user adds only if they want it. The core never depends on it, and nothing in the core is shaped for it beyond what errors already hold. Don't build any of it, or add messages, locales or resource bundles to the core, until the user asks.
 
 **Decisions.** *2026-12-10: no human-readable errors in the core for now. Messages and i18n will be a separate, optional module, added later.*
+
+### #24. Money checks, as a separate module
+
+**Proposed** · Checks · later
+
+The library has no money type of its own. As Valiktor's `valiktor-javamoney` and `valiktor-jodamoney` modules did, checks for an existing money type would go in a separate, optional module, such as `functional-validation-javamoney`, which a user adds only if they use that library. The core never depends on it. Not part of the first version, and don't build it until the user asks.
+
+What it might hold, from Valiktor and Hibernate Validator's `@Currency`: the amount's currency is one of a list, or isn't (`CurrencyNotAllowed(expected, actual)`); the amount has no more decimal places than its currency allows, which is the useful part of commerce's `money` check; and the signs, bounds and digit counts, by reusing the core's `BigDecimal` checks on the amount rather than writing them again. Questions for when it's picked up:
+
+- **Which library.** JavaMoney (JSR 354, with Moneta as its usual implementation) is what Hibernate Validator supports. Joda-Money is smaller and also common. One module for each, or JavaMoney only.
+- **Comparing across currencies.** `MonetaryAmount.compareTo` throws for amounts in different currencies, so a bound in another currency needs an error such as `CurrencyMismatch` rather than a throw.
+- **Currencies with no fixed number of decimal places**, such as gold (`XAU`), whose `defaultFractionDigits` is -1: refuse them, or take the places from the caller.
+
+**Decisions.** *2026-12-11: no money type of our own, following the other libraries. Money checks would be an optional module for an existing money library. This replaces the earlier plan for a `Money` type in the core.*
 
 ### #20. Checking nullable values
 

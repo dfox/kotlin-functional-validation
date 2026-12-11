@@ -50,6 +50,22 @@ public final class io/dfox/validation/CollectOverloadsKt {
 	public static final fun collect-ySrSIWI (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function17;)Ljava/lang/Object;
 }
 
+public final class io/dfox/validation/CollectionsKt {
+	public static final fun containsKey (Ljava/util/Map;Ljava/lang/Object;)Ljava/lang/Object;
+	public static final fun distinct (Ljava/util/Collection;)Ljava/lang/Object;
+	public static final fun distinctBy (Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun each (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun eachValue (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun maxSize (Ljava/util/Collection;I)Ljava/lang/Object;
+	public static final fun maxSize (Ljava/util/Map;I)Ljava/lang/Object;
+	public static final fun minSize (Ljava/util/Collection;I)Ljava/lang/Object;
+	public static final fun minSize (Ljava/util/Map;I)Ljava/lang/Object;
+	public static final fun notEmpty (Ljava/util/Collection;)Ljava/lang/Object;
+	public static final fun notEmpty (Ljava/util/Map;)Ljava/lang/Object;
+	public static final fun size (Ljava/util/Collection;Lkotlin/ranges/IntRange;)Ljava/lang/Object;
+	public static final fun size (Ljava/util/Map;Lkotlin/ranges/IntRange;)Ljava/lang/Object;
+}
+
 public final class io/dfox/validation/ComparisonsKt {
 	public static final fun atLeast (Ljava/lang/Comparable;Ljava/lang/Comparable;)Ljava/lang/Object;
 	public static final fun atMost (Ljava/lang/Comparable;Ljava/lang/Comparable;)Ljava/lang/Object;
@@ -65,6 +81,24 @@ public final class io/dfox/validation/DecimalsKt {
 	public static final fun notNegative (Ljava/math/BigInteger;)Ljava/lang/Object;
 	public static final fun positive (Ljava/math/BigDecimal;)Ljava/lang/Object;
 	public static final fun positive (Ljava/math/BigInteger;)Ljava/lang/Object;
+}
+
+public final class io/dfox/validation/Duplicated : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lio/dfox/validation/Duplicated;
+	public static synthetic fun copy$default (Lio/dfox/validation/Duplicated;Ljava/util/List;ILjava/lang/Object;)Lio/dfox/validation/Duplicated;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/Empty : io/dfox/validation/ValidationError {
+	public static final field INSTANCE Lio/dfox/validation/Empty;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/dfox/validation/ErrorAt {
@@ -135,6 +169,17 @@ public final class io/dfox/validation/Invalid : io/dfox/validation/ValidationFai
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/KeyMissing : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lio/dfox/validation/KeyMissing;
+	public static synthetic fun copy$default (Lio/dfox/validation/KeyMissing;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/KeyMissing;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpected ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/dfox/validation/LengthOutOfRange : io/dfox/validation/ValidationError {
 	public fun <init> (Lkotlin/ranges/IntRange;I)V
 	public final fun component1 ()Lkotlin/ranges/IntRange;
@@ -174,6 +219,19 @@ public final class io/dfox/validation/MaxLengthExceeded : io/dfox/validation/Val
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/MaxSizeExceeded : io/dfox/validation/ValidationError {
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lio/dfox/validation/MaxSizeExceeded;
+	public static synthetic fun copy$default (Lio/dfox/validation/MaxSizeExceeded;IIILjava/lang/Object;)Lio/dfox/validation/MaxSizeExceeded;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()I
+	public final fun getExpected ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/dfox/validation/MaxWholeDigitsExceeded : io/dfox/validation/ValidationError {
 	public fun <init> (II)V
 	public final fun component1 ()I
@@ -193,6 +251,19 @@ public final class io/dfox/validation/MinLengthNotMet : io/dfox/validation/Valid
 	public final fun component2 ()I
 	public final fun copy (II)Lio/dfox/validation/MinLengthNotMet;
 	public static synthetic fun copy$default (Lio/dfox/validation/MinLengthNotMet;IIILjava/lang/Object;)Lio/dfox/validation/MinLengthNotMet;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()I
+	public final fun getExpected ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/MinSizeNotMet : io/dfox/validation/ValidationError {
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lio/dfox/validation/MinSizeNotMet;
+	public static synthetic fun copy$default (Lio/dfox/validation/MinSizeNotMet;IIILjava/lang/Object;)Lio/dfox/validation/MinSizeNotMet;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActual ()I
 	public final fun getExpected ()I
@@ -290,6 +361,19 @@ public final class io/dfox/validation/SignsKt {
 	public static final fun positive (F)Ljava/lang/Object;
 	public static final fun positive (I)Ljava/lang/Object;
 	public static final fun positive (J)Ljava/lang/Object;
+}
+
+public final class io/dfox/validation/SizeOutOfRange : io/dfox/validation/ValidationError {
+	public fun <init> (Lkotlin/ranges/IntRange;I)V
+	public final fun component1 ()Lkotlin/ranges/IntRange;
+	public final fun component2 ()I
+	public final fun copy (Lkotlin/ranges/IntRange;I)Lio/dfox/validation/SizeOutOfRange;
+	public static synthetic fun copy$default (Lio/dfox/validation/SizeOutOfRange;Lkotlin/ranges/IntRange;IILjava/lang/Object;)Lio/dfox/validation/SizeOutOfRange;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()I
+	public final fun getExpected ()Lkotlin/ranges/IntRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/dfox/validation/StringsKt {

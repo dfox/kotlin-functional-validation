@@ -58,7 +58,7 @@ These are the conventions for the library's Kotlin. Formatting follows the Kotli
 | `else` placement | `else` goes on its own line after the closing brace: `}` then `else {` |
 | Long argument lists | One argument per line, with a trailing parenthesis on its own line. A call with more than 3 arguments names each one, except where the value is a same-named variable |
 | Lambdas | Name the parameter when it helps, such as `errors.map { error -> … }`. Use `it` for short obvious cases |
-| Constants | `const val` in a `companion object` or at file level, in SCREAMING_SNAKE: `MAX_MONEY_WHOLE_DIGITS` |
+| Constants | `const val` in a `companion object` or at file level, in SCREAMING_SNAKE: `MAX_USERNAME_LENGTH` |
 | Checks | Named for what must be true of the value, as a noun or adjective: `required`, `maxLength`, `notNegative`. A check that reads a string into a type is named for the type: `uuid`, `languageTag` |
 | Check parameters | The value first, then what it's checked against: `maxLength(string, length)` |
 | Errors | The condition that was found, in the past tense where it's an event: `MaxLengthExceeded`, `PatternMismatch`, `Required`. Properties are `expected` for the limit and `actual` for what was found |
