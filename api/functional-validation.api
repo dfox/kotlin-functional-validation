@@ -161,10 +161,6 @@ public final class io/dfox/validation/FloatingPointKt {
 	public static final fun lessThan (FF)Ljava/lang/Object;
 }
 
-public final class io/dfox/validation/InstantsKt {
-	public static final fun instant (Ljava/lang/String;)Ljava/lang/Object;
-}
-
 public final class io/dfox/validation/Invalid : io/dfox/validation/ValidationFailure {
 	public fun <init> (Lio/dfox/validation/ValidationError;[Lio/dfox/validation/ValidationError;)V
 	public final fun component1 ()Ljava/util/List;
@@ -359,6 +355,32 @@ public final class io/dfox/validation/Negative : io/dfox/validation/ValidationEr
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/NotFuture : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;Ljava/lang/Object;)Lio/dfox/validation/NotFuture;
+	public static synthetic fun copy$default (Lio/dfox/validation/NotFuture;Ljava/lang/Object;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/NotFuture;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/Object;
+	public final fun getExpected ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/NotFutureOrPresent : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;Ljava/lang/Object;)Lio/dfox/validation/NotFutureOrPresent;
+	public static synthetic fun copy$default (Lio/dfox/validation/NotFutureOrPresent;Ljava/lang/Object;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/NotFutureOrPresent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/Object;
+	public final fun getExpected ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/dfox/validation/NotGreaterThan : io/dfox/validation/ValidationError {
 	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;)V
 	public final fun component1 ()Ljava/lang/Object;
@@ -378,6 +400,32 @@ public final class io/dfox/validation/NotLessThan : io/dfox/validation/Validatio
 	public final fun component2 ()Ljava/lang/Object;
 	public final fun copy (Ljava/lang/Object;Ljava/lang/Object;)Lio/dfox/validation/NotLessThan;
 	public static synthetic fun copy$default (Lio/dfox/validation/NotLessThan;Ljava/lang/Object;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/NotLessThan;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/Object;
+	public final fun getExpected ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/NotPast : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;Ljava/lang/Object;)Lio/dfox/validation/NotPast;
+	public static synthetic fun copy$default (Lio/dfox/validation/NotPast;Ljava/lang/Object;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/NotPast;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/Object;
+	public final fun getExpected ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/NotPastOrPresent : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;Ljava/lang/Object;)Lio/dfox/validation/NotPastOrPresent;
+	public static synthetic fun copy$default (Lio/dfox/validation/NotPastOrPresent;Ljava/lang/Object;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/NotPastOrPresent;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActual ()Ljava/lang/Object;
 	public final fun getExpected ()Ljava/lang/Object;
@@ -470,6 +518,30 @@ public final class io/dfox/validation/StringsKt {
 	public static final fun maxLength (Ljava/lang/String;I)Ljava/lang/Object;
 	public static final fun minLength (Ljava/lang/String;I)Ljava/lang/Object;
 	public static final fun required (Ljava/lang/String;)Ljava/lang/Object;
+}
+
+public final class io/dfox/validation/TimesKt {
+	public static final fun future (Ljava/time/Instant;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun future (Ljava/time/LocalDate;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun future (Ljava/time/LocalDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun future (Ljava/time/OffsetDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun future (Ljava/time/ZonedDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun futureOrPresent (Ljava/time/Instant;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun futureOrPresent (Ljava/time/LocalDate;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun futureOrPresent (Ljava/time/LocalDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun futureOrPresent (Ljava/time/OffsetDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun futureOrPresent (Ljava/time/ZonedDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun instant (Ljava/lang/String;)Ljava/lang/Object;
+	public static final fun past (Ljava/time/Instant;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun past (Ljava/time/LocalDate;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun past (Ljava/time/LocalDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun past (Ljava/time/OffsetDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun past (Ljava/time/ZonedDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun pastOrPresent (Ljava/time/Instant;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun pastOrPresent (Ljava/time/LocalDate;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun pastOrPresent (Ljava/time/LocalDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun pastOrPresent (Ljava/time/OffsetDateTime;Ljava/time/Clock;)Ljava/lang/Object;
+	public static final fun pastOrPresent (Ljava/time/ZonedDateTime;Ljava/time/Clock;)Ljava/lang/Object;
 }
 
 public final class io/dfox/validation/UnknownCurrency : io/dfox/validation/ValidationError {
