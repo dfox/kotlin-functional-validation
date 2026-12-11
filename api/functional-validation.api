@@ -78,6 +78,8 @@ public final class io/dfox/validation/DecimalsKt {
 	public static final fun decimal (Ljava/lang/String;)Ljava/lang/Object;
 	public static final fun maxDecimalPlaces (Ljava/math/BigDecimal;I)Ljava/lang/Object;
 	public static final fun maxWholeDigits (Ljava/math/BigDecimal;I)Ljava/lang/Object;
+	public static final fun multipleOf (Ljava/math/BigDecimal;Ljava/math/BigDecimal;)Ljava/lang/Object;
+	public static final fun multipleOf (Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/lang/Object;
 	public static final fun negative (Ljava/math/BigDecimal;)Ljava/lang/Object;
 	public static final fun negative (Ljava/math/BigInteger;)Ljava/lang/Object;
 	public static final fun notNegative (Ljava/math/BigDecimal;)Ljava/lang/Object;
@@ -246,11 +248,33 @@ public final class io/dfox/validation/InvalidInteger : io/dfox/validation/Valida
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/InvalidIpAddress : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/dfox/validation/InvalidIpAddress;
+	public static synthetic fun copy$default (Lio/dfox/validation/InvalidIpAddress;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/InvalidIpAddress;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/dfox/validation/InvalidLanguageTag : io/dfox/validation/ValidationError {
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun copy (Ljava/lang/String;)Lio/dfox/validation/InvalidLanguageTag;
 	public static synthetic fun copy$default (Lio/dfox/validation/InvalidLanguageTag;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/InvalidLanguageTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/InvalidUri : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/dfox/validation/InvalidUri;
+	public static synthetic fun copy$default (Lio/dfox/validation/InvalidUri;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/InvalidUri;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActual ()Ljava/lang/String;
 	public fun hashCode ()I
@@ -266,6 +290,10 @@ public final class io/dfox/validation/InvalidUuid : io/dfox/validation/Validatio
 	public final fun getActual ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/IpAddressesKt {
+	public static final fun ipAddress (Ljava/lang/String;)Ljava/lang/Object;
 }
 
 public final class io/dfox/validation/KeyMissing : io/dfox/validation/ValidationError {
@@ -392,6 +420,11 @@ public final class io/dfox/validation/MinSizeNotMet : io/dfox/validation/Validat
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/MultiplesKt {
+	public static final fun multipleOf (II)Ljava/lang/Object;
+	public static final fun multipleOf (JJ)Ljava/lang/Object;
+}
+
 public final class io/dfox/validation/Negative : io/dfox/validation/ValidationError {
 	public fun <init> (Ljava/lang/Object;)V
 	public final fun component1 ()Ljava/lang/Object;
@@ -448,6 +481,19 @@ public final class io/dfox/validation/NotLessThan : io/dfox/validation/Validatio
 	public final fun component2 ()Ljava/lang/Object;
 	public final fun copy (Ljava/lang/Object;Ljava/lang/Object;)Lio/dfox/validation/NotLessThan;
 	public static synthetic fun copy$default (Lio/dfox/validation/NotLessThan;Ljava/lang/Object;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/NotLessThan;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/Object;
+	public final fun getExpected ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/NotMultipleOf : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun component2 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;Ljava/lang/Object;)Lio/dfox/validation/NotMultipleOf;
+	public static synthetic fun copy$default (Lio/dfox/validation/NotMultipleOf;Ljava/lang/Object;Ljava/lang/Object;ILjava/lang/Object;)Lio/dfox/validation/NotMultipleOf;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActual ()Ljava/lang/Object;
 	public final fun getExpected ()Ljava/lang/Object;
@@ -564,9 +610,35 @@ public final class io/dfox/validation/Positive : io/dfox/validation/ValidationEr
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/PrefixMissing : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/dfox/validation/PrefixMissing;
+	public static synthetic fun copy$default (Lio/dfox/validation/PrefixMissing;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/PrefixMissing;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public final fun getExpected ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/dfox/validation/Required : io/dfox/validation/ValidationError {
 	public static final field INSTANCE Lio/dfox/validation/Required;
 	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/SchemeNotAllowed : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/util/Set;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/util/Set;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/Set;Ljava/lang/String;)Lio/dfox/validation/SchemeNotAllowed;
+	public static synthetic fun copy$default (Lio/dfox/validation/SchemeNotAllowed;Ljava/util/Set;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/SchemeNotAllowed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public final fun getExpected ()Ljava/util/Set;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -604,11 +676,43 @@ public final class io/dfox/validation/SizeOutOfRange : io/dfox/validation/Valida
 }
 
 public final class io/dfox/validation/StringsKt {
+	public static final fun contains (Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/Object;
+	public static synthetic fun contains$default (Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun endsWith (Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/Object;
+	public static synthetic fun endsWith$default (Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Ljava/lang/Object;
 	public static final fun length (Ljava/lang/String;Lkotlin/ranges/IntRange;)Ljava/lang/Object;
 	public static final fun matches (Ljava/lang/String;Lkotlin/text/Regex;)Ljava/lang/Object;
 	public static final fun maxLength (Ljava/lang/String;I)Ljava/lang/Object;
 	public static final fun minLength (Ljava/lang/String;I)Ljava/lang/Object;
 	public static final fun required (Ljava/lang/String;)Ljava/lang/Object;
+	public static final fun startsWith (Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/Object;
+	public static synthetic fun startsWith$default (Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class io/dfox/validation/SubstringMissing : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/dfox/validation/SubstringMissing;
+	public static synthetic fun copy$default (Lio/dfox/validation/SubstringMissing;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/SubstringMissing;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public final fun getExpected ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/SuffixMissing : io/dfox/validation/ValidationError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/dfox/validation/SuffixMissing;
+	public static synthetic fun copy$default (Lio/dfox/validation/SuffixMissing;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/dfox/validation/SuffixMissing;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()Ljava/lang/String;
+	public final fun getExpected ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/dfox/validation/TimesKt {
@@ -658,6 +762,10 @@ public final class io/dfox/validation/UnknownEnumValue : io/dfox/validation/Vali
 	public final fun getExpected ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/dfox/validation/UrisKt {
+	public static final fun uri (Ljava/lang/String;Ljava/util/Set;)Ljava/lang/Object;
 }
 
 public abstract interface class io/dfox/validation/ValidationError : io/dfox/validation/ValidationFailure {

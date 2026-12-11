@@ -134,4 +134,79 @@ class StringsTest {
     fun `matches refuses a string the pattern matches only part of`() {
         assertEquals(Err(PatternMismatch(expected = "[a-z]+", actual = "abc1")), matches("abc1", Regex("[a-z]+")))
     }
+
+    @Test
+    fun `starts with passes a string that starts with the prefix`() {
+        assertEquals(Ok("+44 20 7946 0958"), startsWith("+44 20 7946 0958", "+"))
+    }
+
+    @Test
+    fun `starts with refuses a string that has the prefix only later`() {
+        assertEquals(Err(PrefixMissing(expected = "+", actual = "020 +7946")), startsWith("020 +7946", "+"))
+    }
+
+    @Test
+    fun `starts with minds case by default`() {
+        assertEquals(Err(PrefixMissing(expected = "SKU-", actual = "sku-12")), startsWith("sku-12", "SKU-"))
+    }
+
+    @Test
+    fun `starts with ignores case when asked`() {
+        assertEquals(Ok("sku-12"), startsWith("sku-12", "SKU-", ignoreCase = true))
+    }
+
+    @Test
+    fun `starts with throws for an empty prefix`() {
+        assertFailsWith<IllegalArgumentException> { startsWith("ada", "") }
+    }
+
+    @Test
+    fun `ends with passes a string that ends with the suffix`() {
+        assertEquals(Ok("report.pdf"), endsWith("report.pdf", ".pdf"))
+    }
+
+    @Test
+    fun `ends with refuses a string that has the suffix only earlier`() {
+        assertEquals(Err(SuffixMissing(expected = ".pdf", actual = "report.pdf.exe")), endsWith("report.pdf.exe", ".pdf"))
+    }
+
+    @Test
+    fun `ends with minds case by default`() {
+        assertEquals(Err(SuffixMissing(expected = ".pdf", actual = "REPORT.PDF")), endsWith("REPORT.PDF", ".pdf"))
+    }
+
+    @Test
+    fun `ends with ignores case when asked`() {
+        assertEquals(Ok("REPORT.PDF"), endsWith("REPORT.PDF", ".pdf", ignoreCase = true))
+    }
+
+    @Test
+    fun `ends with throws for an empty suffix`() {
+        assertFailsWith<IllegalArgumentException> { endsWith("ada", "") }
+    }
+
+    @Test
+    fun `contains passes a string with the substring in the middle`() {
+        assertEquals(Ok("ada lovelace"), contains("ada lovelace", " "))
+    }
+
+    @Test
+    fun `contains refuses a string without the substring`() {
+        assertEquals(Err(SubstringMissing(expected = " ", actual = "ada")), contains("ada", " "))
+    }
+
+    @Test
+    fun `contains minds case by default`() {
+        assertEquals(Err(SubstringMissing(expected = "Love", actual = "ada lovelace")), contains("ada lovelace", "Love"))
+    }
+
+    @Test
+    fun `contains ignores case when asked`() {
+        assertEquals(Ok("ada lovelace"), contains("ada lovelace", "Love", ignoreCase = true))
+    }
+
+    @Test
+    fun `contains throws for an empty substring`() {
+        assertFailsWith<IllegalArgumentException> { contains("ada", "") }
+    }
 }

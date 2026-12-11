@@ -123,6 +123,85 @@ public fun matches(string: String, pattern: Regex): Result<String, PatternMismat
     Ok(string).toErrorUnless({ pattern.matches(it) }) { PatternMismatch(pattern.pattern, string) }
 
 /**
+ * A string didn't start with the text it must.
+ *
+ * @property expected the text it must start with
+ * @property actual the string
+ */
+public data class PrefixMissing(
+    val expected: String,
+    val actual: String
+) : ValidationError
+
+/**
+ * Checks that a string starts with some text, such as `+` for a phone number in international form.
+ *
+ * @param string the text to check
+ * @param prefix the text it must start with
+ * @param ignoreCase whether `A` and `a` count as the same, as Kotlin's [String.startsWith] counts them
+ * @return [string] unchanged, or [PrefixMissing] if it doesn't start with [prefix]
+ * @throws IllegalArgumentException if [prefix] is empty, so the check could never fail, which only a bug
+ * can cause
+ */
+public fun startsWith(string: String, prefix: String, ignoreCase: Boolean = false): Result<String, PrefixMissing> {
+    require(prefix.isNotEmpty()) { "A prefix can't be empty" }
+    return Ok(string).toErrorUnless({ it.startsWith(prefix, ignoreCase) }) { PrefixMissing(prefix, string) }
+}
+
+/**
+ * A string didn't end with the text it must.
+ *
+ * @property expected the text it must end with
+ * @property actual the string
+ */
+public data class SuffixMissing(
+    val expected: String,
+    val actual: String
+) : ValidationError
+
+/**
+ * Checks that a string ends with some text, such as `.pdf` for the name of a file.
+ *
+ * @param string the text to check
+ * @param suffix the text it must end with
+ * @param ignoreCase whether `A` and `a` count as the same, as Kotlin's [String.endsWith] counts them
+ * @return [string] unchanged, or [SuffixMissing] if it doesn't end with [suffix]
+ * @throws IllegalArgumentException if [suffix] is empty, so the check could never fail, which only a bug
+ * can cause
+ */
+public fun endsWith(string: String, suffix: String, ignoreCase: Boolean = false): Result<String, SuffixMissing> {
+    require(suffix.isNotEmpty()) { "A suffix can't be empty" }
+    return Ok(string).toErrorUnless({ it.endsWith(suffix, ignoreCase) }) { SuffixMissing(suffix, string) }
+}
+
+/**
+ * A string didn't contain the text it must.
+ *
+ * @property expected the text it must contain
+ * @property actual the string
+ */
+public data class SubstringMissing(
+    val expected: String,
+    val actual: String
+) : ValidationError
+
+/**
+ * Checks that a string contains some text anywhere in it. To need several pieces of text, chain a
+ * check for each with `andThen`.
+ *
+ * @param string the text to check
+ * @param substring the text it must contain
+ * @param ignoreCase whether `A` and `a` count as the same, as Kotlin's [String.contains] counts them
+ * @return [string] unchanged, or [SubstringMissing] if it doesn't contain [substring]
+ * @throws IllegalArgumentException if [substring] is empty, so the check could never fail, which only a
+ * bug can cause
+ */
+public fun contains(string: String, substring: String, ignoreCase: Boolean = false): Result<String, SubstringMissing> {
+    require(substring.isNotEmpty()) { "A substring can't be empty" }
+    return Ok(string).toErrorUnless({ it.contains(substring, ignoreCase) }) { SubstringMissing(substring, string) }
+}
+
+/**
  * How many code points this string has. A surrogate pair, such as an emoji, is one, and a surrogate
  * without its pair is one too, as Java's `String.codePointCount` counts them.
  */

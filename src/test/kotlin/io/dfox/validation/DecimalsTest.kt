@@ -127,4 +127,82 @@ class DecimalsTest {
         assertEquals(Ok(BigInteger.ZERO), notPositive(BigInteger.ZERO))
         assertEquals(Err(Positive(BigInteger.ONE)), notPositive(BigInteger.ONE))
     }
+
+    @Test
+    fun `multiple of passes a big decimal that is a multiple`() {
+        assertEquals(Ok(BigDecimal("19.95")), multipleOf(BigDecimal("19.95"), BigDecimal("0.05")))
+    }
+
+    @Test
+    fun `multiple of refuses a big decimal that is not a multiple`() {
+        assertEquals(
+            Err(NotMultipleOf(expected = BigDecimal("0.05"), actual = BigDecimal("19.99"))),
+            multipleOf(BigDecimal("19.99"), BigDecimal("0.05"))
+        )
+    }
+
+    @Test
+    fun `multiple of compares big decimals by value whatever their scale`() {
+        assertEquals(Ok(BigDecimal("0.50")), multipleOf(BigDecimal("0.50"), BigDecimal("0.5")))
+    }
+
+    @Test
+    fun `multiple of refuses a big decimal with more places than the divisor`() {
+        assertEquals(
+            Err(NotMultipleOf(expected = BigDecimal("0.25"), actual = BigDecimal("0.125"))),
+            multipleOf(BigDecimal("0.125"), BigDecimal("0.25"))
+        )
+    }
+
+    @Test
+    fun `multiple of passes a big decimal with fewer places than the divisor`() {
+        assertEquals(Ok(BigDecimal("1.5")), multipleOf(BigDecimal("1.5"), BigDecimal("0.25")))
+    }
+
+    @Test
+    fun `multiple of handles a divisor with trailing zeros`() {
+        assertEquals(Ok(BigDecimal("300")), multipleOf(BigDecimal("300"), BigDecimal("100")))
+        assertEquals(
+            Err(NotMultipleOf(expected = BigDecimal("100"), actual = BigDecimal("50"))),
+            multipleOf(BigDecimal("50"), BigDecimal("100"))
+        )
+    }
+
+    @Test
+    fun `multiple of passes a big decimal of zero`() {
+        assertEquals(Ok(BigDecimal("0.000")), multipleOf(BigDecimal("0.000"), BigDecimal("100")))
+    }
+
+    @Test
+    fun `multiple of passes a negative big decimal that is a multiple`() {
+        assertEquals(Ok(BigDecimal("-0.15")), multipleOf(BigDecimal("-0.15"), BigDecimal("0.05")))
+    }
+
+    @Test
+    fun `multiple of is quick for a big decimal with a huge exponent`() {
+        assertEquals(Ok(BigDecimal("1E+1000000000")), multipleOf(BigDecimal("1E+1000000000"), BigDecimal("0.01")))
+        assertEquals(
+            Err(NotMultipleOf(expected = BigDecimal("3"), actual = BigDecimal("1E+1000000000"))),
+            multipleOf(BigDecimal("1E+1000000000"), BigDecimal("3"))
+        )
+    }
+
+    @Test
+    fun `multiple of throws for a big decimal divisor of zero`() {
+        assertFailsWith<IllegalArgumentException> { multipleOf(BigDecimal.ONE, BigDecimal("0.00")) }
+    }
+
+    @Test
+    fun `multiple of passes a big integer that is a multiple and refuses one that is not`() {
+        assertEquals(Ok(BigInteger("-12")), multipleOf(BigInteger("-12"), BigInteger("6")))
+        assertEquals(
+            Err(NotMultipleOf(expected = BigInteger("6"), actual = BigInteger("13"))),
+            multipleOf(BigInteger("13"), BigInteger("6"))
+        )
+    }
+
+    @Test
+    fun `multiple of throws for a big integer divisor of zero`() {
+        assertFailsWith<IllegalArgumentException> { multipleOf(BigInteger.ONE, BigInteger.ZERO) }
+    }
 }

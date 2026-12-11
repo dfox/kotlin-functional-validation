@@ -134,6 +134,54 @@ public fun maxWholeDigits(value: BigDecimal, digits: Int): Result<BigDecimal, Ma
     return Ok(value).toErrorIf({ actual > digits }) { MaxWholeDigitsExceeded(digits, actual) }
 }
 
+/**
+ * Checks that a number is a whole multiple of another, such as a price in steps of `0.05`. It's
+ * compared by value, so `0.50` is a multiple of `0.5`. Zero is a multiple of every number, and a
+ * negative number is a multiple as its positive is. It's cheap even for a number such as
+ * `1E+1000000000`, since it never divides.
+ *
+ * @param value the number to check
+ * @param divisor the number it must be a multiple of
+ * @return [value] unchanged, or [NotMultipleOf] if it isn't a multiple of [divisor]
+ * @throws IllegalArgumentException if [divisor] isn't above zero, which only a bug can cause
+ */
+public fun multipleOf(value: BigDecimal, divisor: BigDecimal): Result<BigDecimal, NotMultipleOf<BigDecimal>> {
+    require(divisor.signum() > 0) { "A divisor must be above zero: $divisor" }
+    return Ok(value).toErrorUnless({ isMultipleOf(it, divisor) }) { NotMultipleOf(divisor, value) }
+}
+
+/**
+ * Checks that a number is a whole multiple of another, as the [Int] version does.
+ *
+ * @param value the number to check
+ * @param divisor the number it must be a multiple of
+ * @return [value] unchanged, or [NotMultipleOf] if it isn't a multiple of [divisor]
+ * @throws IllegalArgumentException if [divisor] isn't above zero, which only a bug can cause
+ */
+public fun multipleOf(value: BigInteger, divisor: BigInteger): Result<BigInteger, NotMultipleOf<BigInteger>> {
+    require(divisor.signum() > 0) { "A divisor must be above zero: $divisor" }
+    return Ok(value).toErrorUnless({ it.mod(divisor).signum() == 0 }) { NotMultipleOf(divisor, value) }
+}
+
+/**
+ * Whether [value] is a whole multiple of [divisor], worked out on their digits without dividing, since
+ * `1E+1000000000` divided by `0.01` would be a billion digits long
+ */
+private fun isMultipleOf(value: BigDecimal, divisor: BigDecimal): Boolean {
+    // Without trailing zeros, value is a × 10^-s and divisor is d × 10^-t, where neither a nor d ends in 0.
+    // Their quotient is a × 10^(t - s) / d. If s > t, that's a / (d × 10^(s - t)), and a can't be
+    // divided by 10, so it isn't whole. Otherwise it's whole when d divides a × 10^(t - s), which
+    // modPow tells us without making 10^(t - s).
+    val a = value.stripTrailingZeros()
+    val d = divisor.stripTrailingZeros()
+    // As a Long, since two scales near Int's limits would overflow
+    val shift = d.scale().toLong() - a.scale()
+    val digits = d.unscaledValue()
+    return value.signum() == 0 ||
+        shift >= 0 &&
+        a.unscaledValue().multiply(BigInteger.TEN.modPow(shift.toBigInteger(), digits)).mod(digits).signum() == 0
+}
+
 // Only plain digits and a point, so no exponent: `1E+1000000000` would take a huge amount of memory to
 // make exact, and nobody types one into a form.
 private val DECIMAL = Regex("-?[0-9]+(\\.[0-9]+)?")

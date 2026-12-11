@@ -69,9 +69,11 @@ Each check takes the value first and what it's checked against after, and fails 
 | `maxLength(string, length)`, `minLength(string, length)` | `MaxLengthExceeded`, `MinLengthNotMet` |
 | `length(string, range)` | `LengthOutOfRange` |
 | `matches(string, regex)` needs the whole string to match | `PatternMismatch` |
+| `startsWith(string, prefix)`, `endsWith(string, suffix)` | `PrefixMissing`, `SuffixMissing` |
+| `contains(string, substring)` | `SubstringMissing` |
 | `email(string)` | `InvalidEmail` |
 
-Lengths are counted in code points, so an emoji counts as one character, as a person would count it.
+Lengths are counted in code points, so an emoji counts as one character, as a person would count it. `startsWith`, `endsWith` and `contains` mind case unless given `ignoreCase = true`, as Kotlin's own functions do.
 
 ### Numbers and comparisons
 
@@ -84,9 +86,10 @@ Lengths are counted in code points, so an emoji counts as one character, as a pe
 | `negative(value)`, `notPositive(value)` | `NotNegative`, `Positive` |
 | `maxDecimalPlaces(decimal, places)` | `MaxDecimalPlacesExceeded` |
 | `maxWholeDigits(decimal, digits)` | `MaxWholeDigitsExceeded` |
+| `multipleOf(value, divisor)`, as in `multipleOf(price, BigDecimal("0.05"))` | `NotMultipleOf` |
 | `oneOf(value, allowed)`, `notOneOf(value, forbidden)` | `NotOneOf`, `Forbidden` |
 
-The comparisons take anything `Comparable`, including dates and times. Bounds include their limit, except for `greaterThan` and `lessThan`. The checks of a `Double` or `Float` refuse NaN. The sign checks take `Int`, `Long`, `Double`, `Float`, `BigDecimal` and `BigInteger`.
+The comparisons take anything `Comparable`, including dates and times. Bounds include their limit, except for `greaterThan` and `lessThan`. The checks of a `Double` or `Float` refuse NaN. The sign checks take `Int`, `Long`, `Double`, `Float`, `BigDecimal` and `BigInteger`, and `multipleOf` takes all of those but `Double` and `Float`, whose rounding would make `0.3` fail as a multiple of `0.1`.
 
 ### Collections and maps
 
@@ -115,8 +118,10 @@ The size checks work on maps too, and give back what they were given with its ow
 | `languageTag(string)` | `Locale` | `InvalidLanguageTag` |
 | `hasLanguage(locale)` | the `Locale` | `LanguageMissing` |
 | `currency(string)` | `Currency` | `UnknownCurrency` |
+| `uri(string, schemes)`, as in `uri(link, setOf("https"))` | `URI` | `InvalidUri`, `SchemeNotAllowed` |
+| `ipAddress(string)` | `InetAddress` | `InvalidIpAddress` |
 
-These are strict. They read the whole string or refuse it, never part of it, and they don't trim, so chain `required` in front where the input may have spaces round it. Numbers take only the digits 0 to 9 and an optional leading minus, and a date that doesn't exist, such as 31 February, is refused rather than moved into March.
+These are strict. They read the whole string or refuse it, never part of it, and they don't trim, so chain `required` in front where the input may have spaces round it. Numbers take only the digits 0 to 9 and an optional leading minus, and a date that doesn't exist, such as 31 February, is refused rather than moved into March. `uri` and `ipAddress` only read the text, so neither connects to anything or asks DNS about a name.
 
 ### Times
 
