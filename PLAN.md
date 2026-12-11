@@ -146,7 +146,7 @@ Something such as `validate { val name = User::name.field(Username.of(name)).bin
 
 **Proposed** · Checks
 
-Checks that need I/O, such as a username that mustn't already be taken. kotlin-result-coroutines has `runSuspendCatching` and operators on `Flow`, but nothing for accumulating errors, so it wouldn't give us much. Commerce kept such checks in its services, not its validation, which may be the right answer here too.
+Checks that need I/O, such as a username that mustn't already be taken. kotlin-result-coroutines has `runSuspendCatching` and operators on `Flow`, but nothing for accumulating errors, so it wouldn't give us much. 
 
 ### #26. More checks from other libraries
 
