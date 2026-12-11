@@ -8,7 +8,7 @@ The library starts from the design of `commerce-validation`, the validation modu
 
 This section is for agents as much as people. Read it, and the base prompt in `CLAUDE.md` once it exists, before starting on an item.
 
-**Every item has a number**, such as #4, and a status. Numbers are never reused, so a reference to one stays unambiguous. The next free number is **#28**.
+**Every item has a number**, such as #4, and a status. Numbers are never reused, so a reference to one stays unambiguous. The next free number is **#29**.
 
 | Status | Meaning | What an agent does |
 |---|---|---|
@@ -47,6 +47,7 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-10*: number bounds include their limit by default: `atLeast`, `atMost` and `between`, which takes a `ClosedRange` such as `1..10`. The exclusive ones have names of their own, `greaterThan` and `lessThan`, rather than a flag. They're `atLeast` and `atMost` rather than `min` and `max`, which read as `kotlin.math.min`. `Double` and `Float` have overloads that compare the numbers themselves, so NaN fails every bound and -0.0 equals 0.0, and Kotlin picks them over the generic ones. A NaN limit is a bug and throws. `notNegative` and `positive` cover `Int`, `Long`, `Double`, `Float`, `BigDecimal` and `BigInteger`, and `maxDecimalPlaces` and `maxWholeDigits` cover `BigDecimal`, in `Decimals.kt` beside the other checks that need `java.math`.
 - *2026-12-11*: the collection checks are `notEmpty`, `maxSize`, `minSize` and `size` in a range, each for a `Collection` and for a `Map`, failing with `Empty`, `MaxSizeExceeded`, `MinSizeNotMet` and `SizeOutOfRange`, and each returning what it's given with its own type. `containsKey` fails with `KeyMissing`. Commerce's `uniqueKey`, which checked one key against the others, became `distinct` and `distinctBy` over the whole collection, failing with one `Duplicated` that lists each repeated element or key once, in the order it first appeared, as Hibernate Validator and YAVI report duplicates. `each` runs a check on every element of a list and `eachValue` on every value of a map, collecting every error, each tagged with its index or the key's `toString` as a field, so `flatten` gives paths such as `items`, `2`, `quantity`.
 - *2026-12-11*: the parsing checks are `int` and `long` (`InvalidInteger`), `decimal` (`InvalidDecimal`), `uuid` (`InvalidUuid`), `languageTag` (`InvalidLanguageTag`), `hasLanguage` (`LanguageMissing`), `currency` (`UnknownCurrency`) and `instant` (`InvalidInstant`). None trims, so untidy input has `required` chained in front, and each refuses an empty string. `int`, `long` and `decimal` take ASCII digits with an optional leading `-` and nothing else: no `+`, as Guava refuses it, and no digits from other scripts, which Kotlin's `toIntOrNull` would quietly accept. Too big a number for the type is the same `InvalidInteger`. `decimal` takes no exponent, so `1E+1000000000` can't cost memory, and keeps the places it was written with. `uuid` takes any version and either case, but only the form with dashes. `languageTag` keeps the whole tag, extensions included, where commerce dropped them. `currency` takes an upper-case ISO 4217 code, from the JDK's data. `instant` needs an offset and refuses a date that doesn't exist. Each check that needs `java.*` is in a file of its own: `Locales.kt`, `Instants.kt` and `Decimals.kt`.
+- *2026-12-11*: `notNull(value)` is written rather than only documented, though it's kotlin-result's `toResultOr` with `Required`, since every other library has a check by that name. It fails with `Required`, so a missing value and a blank string read the same. `optional(value) { check }` runs a check only when a value isn't `null`, and gives `Ok(null)` when it is, which kotlin-result has nothing for: its `transpose` goes the other way. Only `null` counts as left out; a caller turns a blank string into `null` first, such as with `ifBlank { null }`.
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
@@ -85,7 +86,7 @@ We read kotlin-result 2.3.1, the latest release, on 2026-12-10, to find what the
 | Chaining checks | `andThen`, `map`, `mapError` | Yes, as commerce does |
 | A check that refuses a value meeting a condition | `toErrorIf` and `toErrorUnless`, as in `Ok(string).toErrorIf({ it.length > max }) { MaxLengthExceeded(max, it.length) }` | Yes, in place of commerce's `if`/`else` returning `Ok` or `Err` |
 | Reading something that answers `null` for bad input | `toResultOr`, as in `Uuid.parseOrNull(string).toResultOr { InvalidUuid(string) }` | Yes |
-| A value that's ok but null | `toErrorIfNull` | Yes, for `notNull` (#20) |
+| A value that's ok but null | `toErrorIfNull` | No: `notNull` wraps `toResultOr` instead, since its input is a plain `T?`, not a `Result` |
 | Collecting every error from a list | `allOk`, `filterOk`, `filterErr`, `partition` | Yes, `filterOk` and `filterErr` inside `collect` |
 | Collecting every error from typed checks | `zipOrAccumulate`, 2 to 5 checks only | No. It stops at 5 checks, returns a plain `List`, doesn't spread an `Invalid` out, and takes each check as a lambda for no gain |
 | Reading something that throws for bad input | `runCatching`, which catches every `Throwable` | No. It would turn a bug into a validation error. Catch only the exception that means bad input, as `languageTag` does |
@@ -111,9 +112,32 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 - [x] #9 Number checks (2026-12-10)
 - [x] #10 Collection and map checks (2026-12-11)
 - [x] #11 Parsing checks (2026-12-11)
+- [x] #20 Checking nullable values (2026-12-11)
+- [ ] #25 Checks against the current time
+- [ ] #28 Checks every library shares
 - [ ] #12 README and docs
 
 ## Planned
+
+### #25. Checks against the current time
+
+**Planned** · Checks
+
+`past`, `future`, `pastOrPresent` and `futureOrPresent`, which nearly every other library has, and perhaps `before` and `after` a given time. Each takes a `java.time.Clock`, with no default, so a test can fix the time. Limit them to `Instant`, `LocalDate`, `LocalDateTime`, `OffsetDateTime` and `ZonedDateTime`, since for a `LocalTime` "the future" wraps round at midnight. Their KDoc should say they don't belong in a value type's factory, since a value that passes today fails later, as `docs/always-valid-values.md` explains.
+
+### #28. Checks every library shares
+
+**Planned** · Checks
+
+The checks that the survey in `reports/JVM validation library checks.md` rates as core, or that are among Jakarta Validation's 22 built-in constraints, and that #8 to #11, #20 and #25 don't cover. With them, the first version matches the set nearly every other library has. The checks the survey rates as common stay in #26.
+
+- **`oneOf(value, allowed: Set<T>)` and `notOneOf(value, forbidden: Set<T>)`**, failing with `NotOneOf(expected, actual)` and `OneOf(expected, actual)` or similar. An empty set is a bug and throws, as in YAVI. Membership is `equals`, so the KDoc says `BigDecimal("1.0")` isn't `1.00`.
+- **`enumValue<E>(string)`**, reading the exact name of an enum's entry and failing with an error that lists the names allowed. Decide whether case matters.
+- **`localDate(string)`**, reading ISO 8601 dates such as `2026-12-11` with `ResolverStyle.STRICT`, so February 31 fails. Decide whether to take a pattern too, which needs `uuuu` rather than `yyyy` under `STRICT`, and throws for a bad pattern.
+- **`negative` and `notPositive`**, to finish the signs beside `positive` and `notNegative`, for the same types, with errors to match.
+- **`email(string)`**, syntax only, with no list of top-level domains, which goes stale. Decide how strict to be: Hibernate Validator accepts a domain without a dot, and the survey suggests needing one; whether to accept international domain names, through `java.net.IDN`; and the longest length. Its KDoc says it can't tell whether the address exists.
+
+**Decisions.** *2026-12-11: the first version reaches parity with the checks other libraries share, through #20, #25 and this item, before the README and docs (#12).*
 
 ### #12. README and docs
 
@@ -155,12 +179,6 @@ What it might hold, from Valiktor and Hibernate Validator's `@Currency`: the amo
 
 **Decisions.** *2026-12-11: no money type of our own, following the other libraries. Money checks would be an optional module for an existing money library. This replaces the earlier plan for a `Money` type in the core.*
 
-### #20. Checking nullable values
-
-**Proposed** · Checks
-
-`notNull` turning a `T?` into a `T` or a `Required`, which is kotlin-result's `toResultOr` with our error, so it may only need documenting rather than writing, and a way to run a check only when a value is present, so an optional field doesn't need an `if` around its check.
-
 ### #21. A builder for multi-field checks
 
 **Proposed** · Errors
@@ -173,17 +191,11 @@ Something such as `validate { val name = User::name.field(Username.of(name)).bin
 
 Checks that need I/O, such as a username that mustn't already be taken. kotlin-result-coroutines has `runSuspendCatching` and operators on `Flow`, but nothing for accumulating errors, so it wouldn't give us much. Commerce kept such checks in its services, not its validation, which may be the right answer here too.
 
-### #25. Checks against the current time
-
-**Proposed** · Checks
-
-`past`, `future`, `pastOrPresent` and `futureOrPresent`, which nearly every other library has, and perhaps `before` and `after` a given time. Each takes a `java.time.Clock`, with no default, so a test can fix the time. Limit them to `Instant`, `LocalDate`, `LocalDateTime`, `OffsetDateTime` and `ZonedDateTime`, since for a `LocalTime` "the future" wraps round at midnight. Their KDoc should say they don't belong in a value type's factory, since a value that passes today fails later, as `docs/always-valid-values.md` explains.
-
 ### #26. More checks from other libraries
 
 **Proposed** · Checks
 
-A survey of about twenty Java and Kotlin libraries in December 2026 lists the checks they have that #8 to #11 and #25 don't, each with the libraries that have it and the decisions it needs. It's in `reports/JVM validation library checks.md`, with sources in `research_notes/`. The common ones are `email`, `url`, an IP address, `multipleOf`, `oneOf`, string `startsWith`, `endsWith` and `contains`, and check digits such as Luhn and ISBN. Pick which to build. Checks that need data that changes, such as a list of top-level domains, IBAN formats, card prefixes or phone numbering, stay out or take the data from the caller.
+A survey of about twenty Java and Kotlin libraries in December 2026 lists the checks they have that #8 to #11, #20, #25 and #28 don't, each with the libraries that have it and the decisions it needs. It's in `reports/JVM validation library checks.md`, with sources in `research_notes/`. The common ones are `email`, `url`, an IP address, `multipleOf`, string `startsWith`, `endsWith` and `contains`, and check digits such as Luhn and ISBN. Pick which to build. Checks that need data that changes, such as a list of top-level domains, IBAN formats, card prefixes or phone numbering, stay out or take the data from the caller.
 
 ### #27. Reading stored values back
 

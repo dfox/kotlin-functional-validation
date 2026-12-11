@@ -5,7 +5,7 @@ import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.toErrorIf
 import com.github.michaelbull.result.toErrorUnless
 
-/** A string was empty, or only whitespace, where a value is required */
+/** A value was missing where one is required: `null`, or a string that was empty or only whitespace */
 public data object Required : ValidationError
 
 /**

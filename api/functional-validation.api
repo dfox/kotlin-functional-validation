@@ -396,6 +396,11 @@ public final class io/dfox/validation/NotPositive : io/dfox/validation/Validatio
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/dfox/validation/NullablesKt {
+	public static final fun notNull (Ljava/lang/Object;)Ljava/lang/Object;
+	public static final fun optional (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
 public final class io/dfox/validation/OutOfRange : io/dfox/validation/ValidationError {
 	public fun <init> (Lkotlin/ranges/ClosedRange;Ljava/lang/Comparable;)V
 	public final fun component1 ()Lkotlin/ranges/ClosedRange;
