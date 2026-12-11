@@ -46,6 +46,7 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-10*: string lengths are counted in code points, so an emoji counts as one, with no normalising first, so a letter and a separate accent count as two. The count is our own rather than Java's `codePointCount`, to keep the checks free of `java.*`, and a test holds it to Java's. `required` trims what Kotlin's `Char.isWhitespace` calls whitespace, which includes a non-breaking space. The string checks are `required`, `maxLength`, `minLength`, `length` in a range and `matches`, failing with `Required`, `MaxLengthExceeded`, `MinLengthNotMet`, `LengthOutOfRange` and `PatternMismatch`.
 - *2026-12-10*: number bounds include their limit by default: `atLeast`, `atMost` and `between`, which takes a `ClosedRange` such as `1..10`. The exclusive ones have names of their own, `greaterThan` and `lessThan`, rather than a flag. They're `atLeast` and `atMost` rather than `min` and `max`, which read as `kotlin.math.min`. `Double` and `Float` have overloads that compare the numbers themselves, so NaN fails every bound and -0.0 equals 0.0, and Kotlin picks them over the generic ones. A NaN limit is a bug and throws. `notNegative` and `positive` cover `Int`, `Long`, `Double`, `Float`, `BigDecimal` and `BigInteger`, and `maxDecimalPlaces` and `maxWholeDigits` cover `BigDecimal`, in `Decimals.kt` beside the other checks that need `java.math`.
 - *2026-12-11*: the collection checks are `notEmpty`, `maxSize`, `minSize` and `size` in a range, each for a `Collection` and for a `Map`, failing with `Empty`, `MaxSizeExceeded`, `MinSizeNotMet` and `SizeOutOfRange`, and each returning what it's given with its own type. `containsKey` fails with `KeyMissing`. Commerce's `uniqueKey`, which checked one key against the others, became `distinct` and `distinctBy` over the whole collection, failing with one `Duplicated` that lists each repeated element or key once, in the order it first appeared, as Hibernate Validator and YAVI report duplicates. `each` runs a check on every element of a list and `eachValue` on every value of a map, collecting every error, each tagged with its index or the key's `toString` as a field, so `flatten` gives paths such as `items`, `2`, `quantity`.
+- *2026-12-11*: the parsing checks are `int` and `long` (`InvalidInteger`), `decimal` (`InvalidDecimal`), `uuid` (`InvalidUuid`), `languageTag` (`InvalidLanguageTag`), `hasLanguage` (`LanguageMissing`), `currency` (`UnknownCurrency`) and `instant` (`InvalidInstant`). None trims, so untidy input has `required` chained in front, and each refuses an empty string. `int`, `long` and `decimal` take ASCII digits with an optional leading `-` and nothing else: no `+`, as Guava refuses it, and no digits from other scripts, which Kotlin's `toIntOrNull` would quietly accept. Too big a number for the type is the same `InvalidInteger`. `decimal` takes no exponent, so `1E+1000000000` can't cost memory, and keeps the places it was written with. `uuid` takes any version and either case, but only the form with dashes. `languageTag` keeps the whole tag, extensions included, where commerce dropped them. `currency` takes an upper-case ISO 4217 code, from the JDK's data. `instant` needs an offset and refuses a date that doesn't exist. Each check that needs `java.*` is in a file of its own: `Locales.kt`, `Instants.kt` and `Decimals.kt`.
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
@@ -109,18 +110,10 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 - [x] #8 String checks (2026-12-10)
 - [x] #9 Number checks (2026-12-10)
 - [x] #10 Collection and map checks (2026-12-11)
-- [ ] #11 Parsing checks
+- [x] #11 Parsing checks (2026-12-11)
 - [ ] #12 README and docs
 
 ## Planned
-
-### #11. Parsing checks
-
-**Planned** · Checks
-
-Checks that read a string into a type: `uuid`, `languageTag` (strict, unlike `Locale.forLanguageTag`), `hasLanguage`, and probably `int`, `long`, `decimal`, `currency` and `instant`. Each refuses rather than quietly reading part of its input. Where the standard library answers `null` for bad input, such as `Uuid.parseOrNull` or `String.toIntOrNull`, use kotlin-result's `toResultOr`. Where it throws, catch only the exception that means bad input, never kotlin-result's `runCatching`, which catches everything.
-
-From other libraries: an empty string fails, where YAVI and Hibernate let it pass format checks. `uuid` accepts any version and either case, unlike Hibernate's `@UUID`, which refuses v7 by default. Dates are read with `ResolverStyle.STRICT`, so February 31 fails rather than becoming March 3. Decide whether `int` accepts a leading `+` and digits other than ASCII ones (Guava refuses both, Hibernate's `@Numeric` takes any Unicode digit), and whether `uuid` accepts the 32 digits without dashes.
 
 ### #12. README and docs
 
@@ -190,7 +183,7 @@ Checks that need I/O, such as a username that mustn't already be taken. kotlin-r
 
 **Proposed** · Checks
 
-A survey of about twenty Java and Kotlin libraries in December 2026 lists the checks they have that #8 to #11 and #25 don't, each with the libraries that have it and the decisions it needs. It's in `reports/JVM validation library checks.md`, with sources in `research_notes/`. The common ones are `email`, `url`, an IP address, digit counts for `BigDecimal`, `multipleOf`, no duplicates in a list, `oneOf`, string `startsWith`, `endsWith` and `contains`, and check digits such as Luhn and ISBN. Pick which to build. Checks that need data that changes, such as a list of top-level domains, IBAN formats, card prefixes or phone numbering, stay out or take the data from the caller.
+A survey of about twenty Java and Kotlin libraries in December 2026 lists the checks they have that #8 to #11 and #25 don't, each with the libraries that have it and the decisions it needs. It's in `reports/JVM validation library checks.md`, with sources in `research_notes/`. The common ones are `email`, `url`, an IP address, `multipleOf`, `oneOf`, string `startsWith`, `endsWith` and `contains`, and check digits such as Luhn and ISBN. Pick which to build. Checks that need data that changes, such as a list of top-level domains, IBAN formats, card prefixes or phone numbering, stay out or take the data from the caller.
 
 ### #27. Reading stored values back
 

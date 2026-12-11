@@ -2,6 +2,7 @@ package io.dfox.validation
 
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.map
 import com.github.michaelbull.result.toErrorIf
 import com.github.michaelbull.result.toErrorUnless
 import java.math.BigDecimal
@@ -96,3 +97,28 @@ public fun maxWholeDigits(value: BigDecimal, digits: Int): Result<BigDecimal, Ma
     val actual = value.precision() - value.scale()
     return Ok(value).toErrorIf({ actual > digits }) { MaxWholeDigitsExceeded(digits, actual) }
 }
+
+// Only plain digits and a point, so no exponent: `1E+1000000000` would take a huge amount of memory to
+// make exact, and nobody types one into a form.
+private val DECIMAL = Regex("-?[0-9]+(\\.[0-9]+)?")
+
+/**
+ * A string wasn't a decimal number.
+ *
+ * @property actual the string as it was given
+ */
+public data class InvalidDecimal(
+    val actual: String
+) : ValidationError
+
+/**
+ * Reads a decimal number, such as a price typed into a form, into a [BigDecimal], keeping every
+ * place it was written with, so `19.90` keeps its scale of two. It must be digits from `0` to `9`,
+ * with an optional `-` in front and an optional point followed by more digits, and nothing else: no
+ * `+`, no exponent, no spaces, no separators such as `,` and no digits from other scripts.
+ *
+ * @param string the text to read
+ * @return the number [string] holds, or [InvalidDecimal] if it isn't one
+ */
+public fun decimal(string: String): Result<BigDecimal, InvalidDecimal> =
+    Ok(string).toErrorUnless({ DECIMAL.matches(it) }) { InvalidDecimal(string) }.map { it.toBigDecimal() }

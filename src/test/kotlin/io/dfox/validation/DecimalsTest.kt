@@ -82,4 +82,33 @@ class DecimalsTest {
     fun `max whole digits throws for a negative limit`() {
         assertFailsWith<IllegalArgumentException> { maxWholeDigits(BigDecimal.ONE, -1) }
     }
+
+    @Test
+    fun `decimal reads a number and keeps its places`() {
+        assertEquals(Ok(BigDecimal("19.90")), decimal("19.90"))
+        assertEquals(Ok(BigDecimal("-3")), decimal("-3"))
+    }
+
+    @Test
+    fun `decimal refuses an exponent`() {
+        assertEquals(Err(InvalidDecimal("1E+1000000000")), decimal("1E+1000000000"))
+    }
+
+    @Test
+    fun `decimal refuses a point without digits on both sides`() {
+        assertEquals(Err(InvalidDecimal(".5")), decimal(".5"))
+        assertEquals(Err(InvalidDecimal("5.")), decimal("5."))
+    }
+
+    @Test
+    fun `decimal refuses a plus, a comma and spaces`() {
+        assertEquals(Err(InvalidDecimal("+1")), decimal("+1"))
+        assertEquals(Err(InvalidDecimal("1,000")), decimal("1,000"))
+        assertEquals(Err(InvalidDecimal(" 1")), decimal(" 1"))
+    }
+
+    @Test
+    fun `decimal refuses an empty string`() {
+        assertEquals(Err(InvalidDecimal("")), decimal(""))
+    }
 }
