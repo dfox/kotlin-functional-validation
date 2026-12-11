@@ -44,6 +44,7 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-10*: no human-readable errors or i18n in the core. Messages and their translations will be a separate, optional module, added later (#23).
 - *2026-12-10*: `failure.flatten()` turns any failure into a list of `ErrorAt(path, error)`, one for each error, in order. The path is a list of field names, outermost first, and empty for an error never tagged with a field. It's a list rather than a string, so the caller picks the separator, and it holds no text, so it stays in the core rather than the messages module (#23).
 - *2026-12-10*: string lengths are counted in code points, so an emoji counts as one, with no normalising first, so a letter and a separate accent count as two. The count is our own rather than Java's `codePointCount`, to keep the checks free of `java.*`, and a test holds it to Java's. `required` trims what Kotlin's `Char.isWhitespace` calls whitespace, which includes a non-breaking space. The string checks are `required`, `maxLength`, `minLength`, `length` in a range and `matches`, failing with `Required`, `MaxLengthExceeded`, `MinLengthNotMet`, `LengthOutOfRange` and `PatternMismatch`.
+- *2026-12-10*: number bounds include their limit by default: `atLeast`, `atMost` and `between`, which takes a `ClosedRange` such as `1..10`. The exclusive ones have names of their own, `greaterThan` and `lessThan`, rather than a flag. They're `atLeast` and `atMost` rather than `min` and `max`, which read as `kotlin.math.min`. `Double` and `Float` have overloads that compare the numbers themselves, so NaN fails every bound and -0.0 equals 0.0, and Kotlin picks them over the generic ones. A NaN limit is a bug and throws. `notNegative` and `positive` cover `Int`, `Long`, `Double`, `Float`, `BigDecimal` and `BigInteger`, and `maxDecimalPlaces` and `maxWholeDigits` cover `BigDecimal`, in `Decimals.kt` beside the other checks that need `java.math`.
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
@@ -104,7 +105,7 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 - [x] #6 Collecting errors (2026-12-10)
 - [x] #7 Error paths (2026-12-10)
 - [x] #8 String checks (2026-12-10)
-- [ ] #9 Number checks
+- [x] #9 Number checks (2026-12-10)
 - [ ] #24 Money
 - [ ] #10 Collection and map checks
 - [ ] #11 Parsing checks
@@ -112,23 +113,18 @@ The order to build in. Each step is its own item, and the steps before #4 settle
 
 ## Planned
 
-### #9. Number checks
-
-**Planned** · Checks
-
-Generic over `Comparable`: `min`, `max`, `between`. Signs: `notNegative`, `positive`. For `BigDecimal`: `maxDecimalPlaces` and `maxWholeDigits`, with commerce's edge cases (trailing zeros don't count, an exponent does). `money` against a `Currency`, with commerce's limit on whole digits so `1e1000000000` can't take a huge amount of memory. A `min` or `max` generic over `Comparable` takes `Double.compareTo`'s ordering, in which NaN is above every number, so it would let NaN pass `min` and fail `max`. Hibernate and YAVI fail NaN on every bound. Decide between overloads for `Double` and `Float`, or a `finite` check to chain first. Also decide whether exclusive bounds get names of their own or take a `ClosedRange` for `between`, since most libraries' bounds are inclusive but YAVI's and mvallim's `between` aren't.
-
 ### #24. Money
 
-**Planned** · Types · after #9
+**Planned** · Types
 
-An amount of money in a currency, made through a validating `Money.of(amount, currency)` built on the `money` check from #9, as commerce's `Money` is. Its design carries over: a private constructor, `@ConsistentCopyVisibility` so `copy` can't get around it, and the amount always held to the currency's number of decimal places, so arithmetic is exact and amounts that are equal are `equals`, which `BigDecimal` alone doesn't promise for `19.9` and `19.90`. `zero(currency)` can't fail, so it returns a `Money` directly.
+An amount of money in a currency, made through a validating `Money.of(amount, currency)` built on a `money(amount, currency)` check, as commerce's `Money` is. The check moved here from #9: as in commerce, it chains `maxWholeDigits` with a limit of 30, so an input such as `1E+1000000000` can't take a huge amount of memory to make exact, then `maxDecimalPlaces` for the currency, and sets the scale to the currency's places. Its design carries over: a private constructor, `@ConsistentCopyVisibility` so `copy` can't get around it, and the amount always held to the currency's number of decimal places, so arithmetic is exact and amounts that are equal are `equals`, which `BigDecimal` alone doesn't promise for `19.9` and `19.90`. `zero(currency)` can't fail, so it returns a `Money` directly.
 
 What doesn't carry over is what only suited a shop that sells in dollars: the `USD` constant and the `usd` factories. Ask about these before building:
 
 - **Negative amounts.** Commerce's never were, since a price can't be. A library's users may need refunds or balances. One choice is to allow them in `Money` and keep `notNegative` as a check a caller chains on.
 - **Arithmetic across currencies.** Commerce's `plus` and `minus` threw for another currency, since only a bug could cause it there. A library's caller might add amounts that came from input, so a mismatch may need to be a `Result` with an error such as `CurrencyMismatch`.
 - **What arithmetic to offer.** Commerce had `plus`, `minus` and `times` by a quantity. Division, splitting and percentages need rounding rules, and may be out of scope.
+- **Currencies with no fixed number of decimal places**, such as gold (`XAU`), whose `defaultFractionDigits` is -1. Commerce never met one, and setting a scale of -1 would be wrong. Refuse them with an error, or take the places from the caller.
 - **A minor-unit factory**, such as `ofMinor(cents, currency)` in place of commerce's `usd(cents)`.
 
 ### #10. Collection and map checks
