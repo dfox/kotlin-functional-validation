@@ -60,10 +60,10 @@ We looked at about twenty Java and Kotlin libraries in December 2026. They fall 
 |---|---|---|
 | Check an object that already exists | Jakarta Bean Validation and Hibernate Validator, Spring's `Validator`, OVal, Konform, Akkurate, KVerify | Many checks, but each is a yes-or-no test and can't change the value. An invalid object can exist. |
 | Check in the constructor and throw | Valiktor, Guava's `Preconditions`, Commons Lang's `Validate` | Objects that are always valid, but bad input is an exception, and only the first problem is reported. |
-| Parse a single value | Apache Commons Validator's routines, Guava's `tryParse`, libphonenumber, Kova's `transformTo` checks | Returns the parsed value, or `null` or an exception. Good parsers, but no way of building an object from several of them. |
-| Build the object only when it's valid | YAVI 0.18, Arrow, Vavr's `Validation`, Functional Java | The same idea as this library. Arrow, Vavr and Functional Java give you the plumbing and no checks at all. YAVI has many checks, but its number checks only say that a string would parse, and don't give you the number. |
+| Parse a single value | Apache Commons Validator's routines, Guava's `tryParse`, libphonenumber | Returns the parsed value, or `null` or an exception. Good parsers, but no way of building an object from several of them. |
+| Build the object only when it's valid | Kova, YAVI 0.18, Arrow, Vavr's `Validation`, Functional Java | The same idea as this library. Arrow, Vavr and Functional Java give you the plumbing and no checks at all. YAVI has many checks, but its number checks only say that a string would parse, and don't give you the number. Kova is the closest, and keeps its state in a shared context. |
 
-So the approach isn't new. Arrow users write factories like `Username.of` all the time. What's been missing in Kotlin is a set of ready-made checks built for it, where each one returns the value and fails with an error that's data.
+So the approach isn't new. Arrow users write factories like `Username.of` all the time. What's been missing in Kotlin is a set of ready-made checks built for it, where each one returns the value and fails with an error that's data. Kova comes nearest, and [Compared with Kova](compared-with-kova.md) looks at how it differs.
 
 ## What changes when the value is always valid
 

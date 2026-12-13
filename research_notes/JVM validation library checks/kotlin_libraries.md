@@ -5,7 +5,7 @@ Method: the source of Konform, Valiktor, Akkurate, Kova, KVerify, Kalidation, KV
 ## What is the full built-in constraint list for Konform, Valiktor, Akkurate?
 
 ### Takeaway
-Konform has a small JSON-Schema-flavoured set (about 20 checks); Valiktor has the largest set (roughly 150 functions across core, java.time, Joda-Time, JavaMoney and Joda-Money, including many negated and ignore-case variants); Akkurate sits between them (about 75 names) with strong numeric, temporal and size-comparison coverage but no email/URL/UUID checks.
+Konform has a small JSON-Schema-flavored set (about 20 checks); Valiktor has the largest set (roughly 150 functions across core, java.time, Joda-Time, JavaMoney and Joda-Money, including many negated and ignore-case variants); Akkurate sits between them (about 75 names) with strong numeric, temporal and size-comparison coverage but no email/URL/UUID checks.
 
 ### Cited Findings
 
@@ -101,10 +101,10 @@ Sources: [Konform metadata](https://repo1.maven.org/maven2/io/konform/konform/ma
 - KValidation (deva666): `nonNull`, `isNull`, `empty`, `email`, `length(max)` / `length(min, max)`, `pattern(Pattern)`, `inRange(min, max)`, `gt`, `gte`, `lt`, `lte`, `equal`, `notEqual`, `isContainedIn(source)`, `mustBe(predicate)`, with `errorMessage`, `errorCode`, `errorLevel`, `propertyName` on failure. — [KValidation source](https://github.com/deva666/KValidation/tree/master/src/main/kotlin/com/markodevcic/kvalidation)
 - hfhbd/validation (formerly app.softwork.validation): a Kotlin compiler plugin with only two property annotations, `@MinLength(inclusive)` and `@MaxLength(inclusive)` on `String` properties; violations throw `IllegalArgumentException` from the constructor. — [README](https://github.com/hfhbd/validation/blob/main/README.md); [annotations.kt](https://github.com/hfhbd/validation/blob/main/runtime/src/commonMain/kotlin/app/softwork/validation/annotations.kt)
 - Ktor RequestValidation: no built-in rules. You register `validate<T> { body -> ValidationResult.Valid | ValidationResult.Invalid(reason: String) }`; failures throw `RequestValidationException` carrying the body and `reasons: List<String>`; no field paths. — [Ktor docs](https://ktor.io/docs/server-request-validation.html)
-- Akkurate's ktor-server module plugs Akkurate validators into Ktor and serialises `ConstraintViolation`s (including a Problem Details message). — [akkurate-ktor-server](https://github.com/nesk/akkurate/tree/main/akkurate-ktor-server/src/commonMain/kotlin/dev/nesk/akkurate/ktor/server)
+- Akkurate's ktor-server module plugs Akkurate validators into Ktor and serializes `ConstraintViolation`s (including a Problem Details message). — [akkurate-ktor-server](https://github.com/nesk/akkurate/tree/main/akkurate-ktor-server/src/commonMain/kotlin/dev/nesk/akkurate/ktor/server)
 
 ### Inferences
-- Spring's Kotlin support adds no Kotlin-specific checks: Kotlin users of Spring use Jakarta Bean Validation annotations with `@field:` use-site targets, so its catalogue is Hibernate Validator's (covered by the Java researchers). This is from general knowledge; I did not fetch a Spring page to confirm, so treat it as unverified.
+- Spring's Kotlin support adds no Kotlin-specific checks: Kotlin users of Spring use Jakarta Bean Validation annotations with `@field:` use-site targets, so its catalog is Hibernate Validator's (covered by the Java researchers). This is from general knowledge; I did not fetch a Spring page to confirm, so treat it as unverified.
 - Kova is the only Kotlin library found whose built-ins include string-to-type parsing that changes the value's type (`transformToInt()` etc.), the same idea as the target library's "a check can return a cleaned-up or parsed value".
 
 ### Gaps

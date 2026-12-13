@@ -26,9 +26,9 @@ The rules here come from the design this library started from, `PLAN.md`, `Sourc
 > **Working practices.**
 > - Run `./gradlew check` before saying a change is done. It runs the tests, the rules in `SourceRulesTest`, the coverage check, which fails below 100% of lines and 95% of branches, and the check of the public API's dump. When you change KDoc, also run `./gradlew dokkaGenerate`, which fails on a missing KDoc or a link that doesn't resolve. CI runs both.
 > - Work from `PLAN.md`. Only take on an item you're asked to, record the user's decisions in it with the date, and keep work that spans sessions under "In progress" with a checklist, so another session can pick it up. When an item is done, delete it and describe the result in the docs. Add anything you find but don't fix as a new item, with the next free number.
-> - Keep `README.md`, `module.md` and `docs/` up to date when behaviour or design changes. They describe only what exists now. The README holds the summary and the examples, `module.md` describes each package for the API docs, and `docs/` explains the design. What one function does goes in its KDoc. Mark any reasoning you're guessing at as *(inferred)*.
+> - Keep `README.md`, `module.md` and `docs/` up to date when behavior or design changes. They describe only what exists now. The README holds the summary and the examples, `module.md` describes each package for the API docs, and `docs/` explains the design. What one function does goes in its KDoc. Mark any reasoning you're guessing at as *(inferred)*.
 > - Match the surrounding code: its comment density, naming and idioms. Make the smallest change that does the job well, and don't refactor unrelated code.
-> - Commit messages are short, imperative and capitalised, with no trailing period, such as `Add string checks` or `Simplify error paths`. Only commit when asked.
+> - Commit messages are short, imperative and capitalized, with no trailing period, such as `Add string checks` or `Simplify error paths`. Only commit when asked.
 
 ---
 
@@ -39,6 +39,7 @@ The rules here come from the design this library started from, `PLAN.md`, `Sourc
 > - A check's KDoc says what it checks, and its `@return` says what passes and what it fails with: "[string] with the spaces at either end removed, or [Required] if nothing is left". An error's KDoc says what was wrong, in the past tense: "A string was longer than it may be".
 > - A private declaration gets a one-line KDoc, without tags, where its purpose isn't obvious from its name. An override takes its interface's KDoc, and gets its own only where it behaves differently.
 > - Use `[name]` to refer to parameters, properties and other declarations in KDoc. Keep KDoc lines under 120 characters, wrapped at about 100.
+> - Use American English spelling everywhere: in docs, KDoc, comments, `PLAN.md` and this file, such as "behavior", "normalized" and "license".
 > - Write plain, short sentences in everyday words. Explain the reason for a non-obvious choice, as in `// Result is an inline class, so without this both functions would have the same JVM signature`.
 > - Build files get a comment on any dependency or setting whose reason isn't obvious. `module.md` describes each package, and a new package needs its description there.
 > - Don't leave commented-out code, TODOs without context, or comments that restate the code.

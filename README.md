@@ -150,6 +150,7 @@ fun available(username: Username, users: UserRepository): Result<Username, Usern
 The `docs/` folder explains the design, a page at a time, in this order.
 
 - [Building values that are always valid](docs/always-valid-values.md) compares this approach with the other JVM libraries.
+- [Compared with Kova](docs/compared-with-kova.md) looks at the library closest to this one, and how its shared context differs from plain functions.
 - [Checks return results](docs/checks-return-results.md) says why a check never throws for bad input.
 - [Errors are data](docs/errors-are-data.md) shows how to turn errors into messages.
 - [Collecting every error](docs/collecting-errors.md) covers `collect` and rules across fields.

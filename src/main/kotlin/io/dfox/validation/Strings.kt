@@ -32,7 +32,7 @@ public data class MaxLengthExceeded(
 /**
  * Checks that a string is no longer than a limit. Length is counted in code points, as a person
  * would count what they see, so an emoji such as 😀, which Kotlin's [String.length] counts as two,
- * counts as one. The string isn't normalised first, so an accented letter written as a letter and
+ * counts as one. The string isn't normalized first, so an accented letter written as a letter and
  * an accent counts as two.
  *
  * @param string the text to check
