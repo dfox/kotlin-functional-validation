@@ -1,6 +1,6 @@
 # Answering an API request
 
-An API that refuses a request should say why in a way a client program can act on, not only a person reading it. That usually means a 400 response listing each problem with the field it's about and a code the client can match. The library doesn't know your framework or your response's shape, but `flatten` gives you everything you need to build one in a few lines.
+An API that refuses a request should say why in a form a client program can act on, not only a person reading it. That usually means a 400 response listing each problem with the field it's about and a code the client can match. The library doesn't know your framework or the shape of your response, but `flatten` gives you what you need to build one in a few lines.
 
 ## From errors to problems
 
@@ -37,13 +37,13 @@ For the sign-up form with a blank username, an email of `ada` and an age of `17`
 
 ## Codes you choose
 
-It's tempting to use the error's class name, `error::class.simpleName`, as the code, and save writing the `when`. We'd advise against it. The codes are part of your API, and clients will match on them. A class name ties them to this library's names, so a rename here becomes a breaking change in your API. A `when` keeps the codes yours, and lets you give two errors the same code where your clients don't need them told apart.
+It's tempting to use the error's class name, `error::class.simpleName`, as the code and skip writing the `when`, but we'd advise against it. Your clients will match on the codes, which makes them part of your API. A class name ties them to this library's names, so a rename here would become a breaking change in your API. A `when` keeps the codes yours. It also lets you give two errors the same code where your clients don't need them told apart.
 
-The same goes for the values. If a client wants the limit, so it can say "at most 32 characters" itself, add it to the problem from the error's properties, as in `is MaxLengthExceeded -> Problem(field, "too_long", mapOf("max" to error.expected))`. Choose the names your API uses rather than passing the error through.
+The same goes for the values. If a client wants the limit so it can say "at most 32 characters" itself, add it to the problem from the error's properties, as in `is MaxLengthExceeded -> Problem(field, "too_long", mapOf("max" to error.expected))`. Use the names your API uses rather than passing the error through.
 
 ## Where it fits
 
-The usual shape is to check the request at the edge of your application, before anything else sees it, and answer straight away if it's invalid:
+The usual shape is to check the request at the edge of your application, before anything else sees it, and to answer straight away if it's invalid:
 
 ```kotlin
 fun handle(request: SignUpForm): Response =
@@ -53,4 +53,4 @@ fun handle(request: SignUpForm): Response =
     )
 ```
 
-Past that point, the code works with a `SignUp` made of checked values, and never needs to ask again whether they're valid. That's the idea [Building values that are always valid](always-valid-values.md) starts from, and where this set of pages began.
+Past that point, the code works with a `SignUp` made of checked values and never needs to ask again whether they're valid. That idea is where [Building values that are always valid](always-valid-values.md) starts, and where this set of pages began.

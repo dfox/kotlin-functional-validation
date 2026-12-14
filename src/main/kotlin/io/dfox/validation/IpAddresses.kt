@@ -61,7 +61,11 @@ private fun ipv6Bytes(string: String): ByteArray? {
         halves.size == 1 -> front.takeIf { it.size == IPV6_BYTES }?.toByteArray()
         // `::` must stand for at least one group, so the groups either side leave room for it
         halves.size == 2 && front.size + back.size < IPV6_BYTES ->
-            (front + List(IPV6_BYTES - front.size - back.size) { 0.toByte() } + back).toByteArray()
+            buildList {
+                addAll(front)
+                addAll(List(IPV6_BYTES - front.size - back.size) { 0.toByte() })
+                addAll(back)
+            }.toByteArray()
         else -> null
     }
 }
@@ -75,7 +79,11 @@ private fun groupBytes(part: String, ipv4Allowed: Boolean): List<Byte>? {
     val ipv4 = groups.lastOrNull()?.takeIf { ipv4Allowed }?.let(::ipv4Bytes)?.toList()
     val hex = if (ipv4 == null) groups else groups.dropLast(1)
     return if (hex.all { group -> HEX_GROUP.matches(group) }) {
-        hex.flatMap { group -> group.toInt(radix = 16).let { listOf((it shr 8).toByte(), it.toByte()) } } + ipv4.orEmpty()
+        hex.flatMap { group ->
+            group.toInt(radix = 16).let {
+                listOf((it shr 8).toByte(), it.toByte())
+            }
+        } + ipv4.orEmpty()
     }
     else {
         null

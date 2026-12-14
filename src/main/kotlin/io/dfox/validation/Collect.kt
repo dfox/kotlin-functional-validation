@@ -44,10 +44,17 @@ public fun <T, R> collect(
  * @return the function applied to [check]'s value, if this and [check] both passed, or every error
  * found so far
  */
-internal fun <A, B> Result<(A) -> B, Invalid>.accumulate(check: Result<A, ValidationFailure>): Result<B, Invalid> =
+internal fun <A, B> Result<(A) -> B, Invalid>.accumulate(
+    check: Result<A, ValidationFailure>
+): Result<B, Invalid> =
     fold(
         success = { transform -> check.mapEither(transform, Invalid::of) },
         failure = { invalid ->
-            Err(check.fold(success = { invalid }, failure = { failure -> invalid + Invalid.of(failure) }))
+            Err(
+                check.fold(
+                    success = { invalid },
+                    failure = { failure -> invalid + Invalid.of(failure) }
+                )
+            )
         }
     )
