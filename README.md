@@ -352,11 +352,9 @@ fun available(username: Username, users: UserRepository): Result<Username, Usern
 
 ## Errors are data
 
-When a check fails, it gives you `MaxLengthExceeded(expected = 32, actual = 40)` rather than "Username must be at most 32 characters", because a library is in the wrong place to choose the words. A message has to be in someone's language and in the tone of the product showing it, and a library can't know either. A shop in Mexico wants Spanish, an API wants a short code a client can match on, and a log wants something else again. If the check wrote "must be at most 32 characters", each of those callers would have to undo it.
+When a check fails, it gives you `MaxLengthExceeded(expected = 32, actual = 40)` rather than "Username must be at most 32 characters". This is a conscious choice in the design. There may be optional module in the future which adds localized errors. 
 
-An error therefore holds the values a message would need and nothing more. `MaxLengthExceeded` has the limit and the length it found, and `NotOneOf` has the values allowed and the one it got. `Required` holds nothing, because there's nothing more to say. The properties are named `expected` for what the check wanted and `actual` for what it found, so they read the same way in every error. Two errors with the same values are equal, which makes tests easy to write, as in `assertEquals(Err(MaxLengthExceeded(32, 40)), maxLength(name, 32))`, and their `toString` shows the values, which helps when an error ends up in a log.
-
-You turn an error into a message with a `when` over its type, written once for your whole application:
+A simplistic way to turn an error into a message is using a `when` over its type, written once for your whole application:
 
 ```kotlin
 fun message(error: ValidationError): String =
@@ -369,17 +367,13 @@ fun message(error: ValidationError): String =
     }
 ```
 
-`ValidationError` is open, since your own errors such as `UsernameTaken` implement it too, so a `when` over it needs an `else`. The `else` also keeps a new error added to the library from breaking your build. A user will rarely see it as long as you give each error you use a message of its own. Translations work the same way. You look up the wording in a resource bundle by the error's type, and fill in its values. A message that names the field, as in "Your username is too long", takes the field from the path, which the next section covers.
-
-A check of one value fails with one `ValidationError`. A check of something with parts, such as `collect` or `each`, fails with an `Invalid`, which holds a list of errors that's never empty. Both are a `ValidationFailure`, so a function that takes any failure takes either. `Invalid` isn't itself a `ValidationError`, so it can't end up nested inside another error. The errors in it are always the single ones you'd write a message for.
-
 ## Fields and paths
 
-An error such as `Required` says what's wrong but not where. On a form with six fields, "this is required" is no use unless it's shown beside the right one. Each error is therefore tagged with its field, and a nested error gets a whole path.
+An error such as `Required` says what's wrong but not where. On a form with six fields, "this is required" is no use unless it's shown beside the right one. Each error is therefore tagged with its field, and a nested error can be transformed to provide a path to the field.
 
-`field` wraps a check's error in a `FieldInvalid` that names the field, so if `Username.of` fails with `Required`, `SignUp::username.field(Username.of(form.username))` gives `FieldInvalid("username", Required)`. If it passes, the value comes through untouched. Starting from the property rather than a string means renaming the property in your IDE renames the field too, so the two can't drift apart. It's also why the property comes first, rather than `field(SignUp::username, ...)`. Taking the two together would let Kotlin widen both types to one they share, and a check of the wrong type would compile. Where the field isn't a property, such as a query parameter or a key in a map, you name it with a string instead, as in `field("page", int(params.page))`.
+Calling `SignUp::username.field(Username.of(form.username))` with an invalid username returns `FieldInvalid("username", Required)`. Tags stack up as an error passes outward. 
 
-Tags stack up as an error passes outward. An order has lines, and each line has a product and a quantity. Each line is checked with its own `collect`, which fails with an `Invalid`, and the order's `collect` takes that `Invalid` as one of its checks:
+Consider the following example. An order has lines, and each line has a product and a quantity. Each line is checked with its own `collect`, which fails with an `Invalid`, and the order's `collect` takes that `Invalid` as one of its checks:
 
 ```kotlin
 fun line(form: LineForm): Result<Line, Invalid> =
@@ -397,15 +391,15 @@ fun order(form: OrderForm, clock: Clock): Result<Order, Invalid> =
     )
 ```
 
-`each` runs a check on every element of a list and tags each error with the element's index. `eachValue` does the same for a map's values, tagging each error with its key's `toString`, so the name of a product in each language could fail as `name`, `es`. Both report every element that's wrong, not only the first, and give back the checked values in order, so they slot into a `collect` like any other check.
-
-The errors in an `Invalid` from a check are spread out among the others rather than kept as a group, so the order's `Invalid` is one flat list. Each error keeps the fields it was tagged with on the way out. A quantity of `0` in the second line is tagged `quantity` by the line's `collect`, then `1` by `each`, and then `lines` by the order's `collect`:
+`each` runs a check on every element of a list and tags each error with the element's index. So an error in an order line will have nested `FieldInvalid` instances:
 
 ```
 FieldInvalid("lines", FieldInvalid("1", FieldInvalid("quantity", NotPositive(0))))
 ```
 
-That's exact, but it's awkward to work with, which is why `flatten` turns it into an `ErrorAt` holding the error and its path, outermost first. Printing the order's errors the way we printed the sign-up's gives:
+`flatten` turns this form into an `ErrorAt`, holding the error and its path, outermost first. 
+
+Printing the order's errors the way we printed the sign-up's would result in:
 
 ```
 lines.1.product: Required
@@ -417,7 +411,7 @@ The path is a list rather than a string, so you choose how to write it. It could
 
 ## Rules across fields
 
-Some rules are about two fields together, such as a password confirmation matching the password or an end date coming after a start date. These run after the fields themselves have been checked. You `collect` the fields, then call `andThen` with the rule on the value that `collect` built:
+Some invariants require checking multiple fields together, such as an end date coming after a start date. These run after the fields themselves have been checked. You `collect` the fields, then call `andThen` with the rule on the value that `collect` built:
 
 ```kotlin
 fun booking(form: BookingForm): Result<Booking, ValidationFailure> =
@@ -428,7 +422,7 @@ fun booking(form: BookingForm): Result<Booking, ValidationFailure> =
     ).andThen { booking -> Booking::end.field(greaterThan(booking.end, booking.start)).map { booking } }
 ```
 
-The rule never runs on a field that's already invalid, so it can't report a confusing second problem about a date that couldn't be read. The cost is that someone with a bad start date and an end before it hears about the start date first, which we think is the right order.
+The rule never runs on a field that's already invalid, so it can't report a confusing second problem about a date that couldn't be read. 
 
 ## Answering an API request
 
@@ -458,9 +452,9 @@ For the sign-up form with a blank username and an email of `ada`, that gives:
 ]
 ```
 
-It's tempting to use the error's class name, `error::class.simpleName`, as the code and skip writing the `when`, but we'd advise against it. Your clients will match on the codes, which makes them part of your API. A class name ties them to this library's names, so a rename here would become a breaking change in your API. A `when` keeps the codes yours. It also lets you give two errors the same code where your clients don't need them told apart. The same goes for the values. If a client wants the limit so it can say "at most 32 characters" itself, add it to the problem from the error's properties, as in `is MaxLengthExceeded -> Problem(field, "too_long", mapOf("max" to error.expected))`, using the names your API uses rather than passing the error through.
+It's tempting to use the error's class name, `error::class.simpleName`, as the code and skip writing the `when`, but we'd advise against it. Your clients will match on the codes, which makes them part of your API. A class name ties them to this library's names, so a rename here would become a breaking change in your API.
 
-The usual shape is to check the request at the edge of your application, before anything else sees it, and to answer straight away if it's invalid:
+In the signup form example, you'd check the request at the edge of your application, before anything else sees it:
 
 ```kotlin
 fun handle(request: SignUpForm): Response =
@@ -471,14 +465,6 @@ fun handle(request: SignUpForm): Response =
 ```
 
 Past that point, the code works with a `SignUp` made of checked values and never needs to ask again whether they're valid.
-
-## Keeping values valid
-
-A value is only always valid if nothing can get around its factory. `@ConsistentCopyVisibility` closes the gap `copy` would leave, but there are two more to look out for.
-
-The first is a rule that changes over time. "The delivery date is in the future" is true when the order is placed and false a week later. If that check is in a value type's factory, an order read back from the database next week fails to load. The same goes for checks that depend on a list that changes, such as known top-level domains. Keep a factory to rules that are always true of the value, and check the others where the input arrives, as `order` does above.
-
-The second is data you've already stored. If you make a factory stricter, say by lowering a maximum length from 64 to 32, any value saved under the old rule no longer loads. So either only ever loosen a factory's rules, or give the type a second way in for reading your own stored data, such as an `internal` constructor that only your persistence code can reach.
 
 ## Compared with Kova
 
@@ -524,7 +510,7 @@ The design buys real convenience, but it means a check's behavior depends on mor
 
 This library tries to be as simple as it can be. A check is a plain function that takes a value and returns a `Result` holding either that value or an error. There's no context, no scope to run in, and nothing to configure. A check of a date in the past takes the `Clock` as an argument, like any other value it needs. To get only the first error you chain checks with `andThen`, and to get all of them you use `collect`. Each choice is made where you can see it, not in a setting further up.
 
-Because checks are only functions, you put them together with the tools you already have. kotlin-result's `andThen`, `map` and `mapError` do most of it, and the library adds `collect`, `field` and `each` for the few things kotlin-result doesn't do. Your own checks are written the same way as the library's, and can call it or be called by it without any setup. A test of a check is a call and an assertion.
+Checks are only functions and kotlin-result's `andThen`, `map` and `mapError` allow for very flexible composition. This library adds `collect`, `field` and `each` for the few things `kotlin-result` doesn't do. Your own checks are written the same way as the library's, and can call it or be called by it without any setup. A test of a check is a call and an assertion.
 
 The price is some ceremony. You write `andThen` where Kova would write a plain call, and a form's checks go into `collect` rather than a block of `val`s. We think that's worth paying for code where what a function needs is in its parameters, and how it can fail is in its return type.
 
