@@ -6,6 +6,8 @@ Composable, railway-oriented validation functions for parsing input into always-
 
 `./gradlew check` runs the tests, the source rules, the coverage check and the check of the public API. The API docs are built from the KDoc with `./gradlew dokkaGenerate`, and `./gradlew serveDocs` serves them on port 8000. The library is Apache 2.0 licensed.
 
+A release is made by pushing a tag such as `v0.1.0`. CI runs the checks, then uploads the signed jars to Maven Central with the tag's version, where the release waits to be published from the Central Portal.
+
 ## Why?
 
 Validation libraries typically check a value which already exists to ensure it holds some invariant(s). This is often done with annotations or some other mechanism. Here's an example of a sign-up form using Jakarta Bean Validation:
@@ -421,7 +423,10 @@ fun booking(form: BookingForm): Result<Booking, ValidationFailure> =
         Booking::start.field(localDate(form.start)),
         Booking::end.field(localDate(form.end)),
         ::Booking
-    ).andThen { booking -> Booking::end.field(greaterThan(booking.end, booking.start)).map { booking } }
+    ).andThen { booking -> 
+        Booking::end.field(greaterThan(booking.end, booking.start))
+            .map { booking } 
+    }
 ```
 
 The rule never runs on a field that's already invalid, so it can't report a confusing second problem about a date that couldn't be read.

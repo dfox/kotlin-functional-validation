@@ -1,4 +1,7 @@
 // Validation functions that return a kotlin-result Result, and the errors they return
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinJvm
+import com.vanniktech.maven.publish.SourcesJar
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
@@ -7,10 +10,13 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.dokka)
     alias(libs.plugins.kover)
+    alias(libs.plugins.maven.publish)
 }
 
 group = "io.dfox"
-version = "0.1.0-SNAPSHOT"
+// A release takes its version from its tag, which the publish workflow passes in, so the version is
+// written in one place
+version = providers.gradleProperty("releaseVersion").getOrElse("0.1.0-SNAPSHOT")
 
 kotlin {
     jvmToolchain(21)
@@ -109,4 +115,43 @@ tasks.register<JavaExec>("serveDocs") {
     mainModule = "jdk.httpserver"
     val site = layout.buildDirectory.dir("dokka/html")
     argumentProviders.add(CommandLineArgumentProvider { listOf("-d", site.get().asFile.absolutePath, "-p", "8000") })
+}
+
+mavenPublishing {
+    configure(
+        KotlinJvm(
+            // Maven Central needs a Javadoc jar, so it holds the API docs Dokka builds from the KDoc
+            javadocJar = JavadocJar.Dokka("dokkaGeneratePublicationHtml"),
+            sourcesJar = SourcesJar.Sources()
+        )
+    )
+    // A release is uploaded, then published by hand from the Central Portal, since once it's
+    // published it can never be changed or removed
+    publishToMavenCentral(automaticRelease = false)
+    signAllPublications()
+    pom {
+        name = "Kotlin Functional Validation"
+        description = "Composable, railway-oriented validation functions for parsing input into always-valid values."
+        inceptionYear = "2026"
+        url = "https://github.com/dfox/functional-validation"
+        licenses {
+            license {
+                name = "The Apache License, Version 2.0"
+                url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+                distribution = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+            }
+        }
+        developers {
+            developer {
+                id = "dfox"
+                name = "David Fox"
+                url = "https://github.com/dfox"
+            }
+        }
+        scm {
+            url = "https://github.com/dfox/functional-validation"
+            connection = "scm:git:git://github.com/dfox/functional-validation.git"
+            developerConnection = "scm:git:ssh://git@github.com/dfox/functional-validation.git"
+        }
+    }
 }

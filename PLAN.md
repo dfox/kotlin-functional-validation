@@ -57,6 +57,7 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-14*: `email` returns an `Email` rather than the string, since a checked address should be a type of its own, as the README's always-valid values say. It's the one value type the library defines, made only by `email` through an internal constructor, and a value class holding the address as given, with no change of case, whose `toString` is the address. It's not one of commerce's domain types, so the decision below still holds for those.
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
+- *2026-12-15*: the library is ready to publish, to Maven Central (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
 - *2026-12-10*: commerce's domain types don't come across, such as `Sku` or `Product`. The library holds checks and errors, and its examples and tests use neutral types of their own, such as a `Username` or a `User`. That includes `Money`: the library has no money type of its own (see below).
 - *2026-12-11*: no money type of our own, following the other libraries. None of those surveyed defines one: Hibernate Validator and Valiktor check JavaMoney's `MonetaryAmount` (and Valiktor Joda-Money's `Money`) from another library. Checks for an existing money type would come later as a separate, optional module (#24), so the core doesn't depend on a money library. The core's `BigDecimal` checks, `maxDecimalPlaces`, `maxWholeDigits` and the signs and bounds, already cover an amount held as a number.
@@ -102,21 +103,28 @@ We read kotlin-result 2.3.1, the latest release, on 2026-12-10, to find what the
 
 ## In progress
 
-Nothing is in progress. The first version, #1, was finished on 2026-12-11.
+### #13. Publishing
+
+**In progress** · Build
+
+The library is published to Maven Central as `io.dfox:functional-validation`. The build is set up: the `com.vanniktech.maven.publish` plugin makes the sources jar, a Javadoc jar from Dokka and the POM, and signs them, and `.github/workflows/publish.yml` uploads a release when a tag such as `v0.1.0` is pushed, taking the version from the tag. What's left needs the user's accounts.
+
+- [x] Build: plugin, POM, sources and Javadoc jars, signing, version from the tag
+- [x] CI: a workflow that runs `check` and uploads on a `v*` tag
+- [x] Claim the `io.dfox` namespace on central.sonatype.com, verified with a DNS TXT record
+- [x] Make a GPG signing key and send its public key to a keyserver, such as keys.openpgp.org
+- [x] Generate a user token on the Central Portal
+- [x] Add the GitHub secrets `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (the token), `SIGNING_KEY` (the ASCII-armored private key) and `SIGNING_KEY_PASSWORD`
+- [ ] Push the tag `v0.1.0`, check the upload in the Central Portal and publish it there
+- [ ] Add how to depend on the library to the README, once it's on Maven Central, and delete this item
+
+**Decisions.** *2026-12-10: nothing is published until the library is mature.* *2026-12-15: publish to Maven Central through the Central Portal, with the `com.vanniktech.maven.publish` plugin, since plain `maven-publish` can't upload to the Portal. A release's version comes from its tag, passed as `-PreleaseVersion`, and builds without one are `0.1.0-SNAPSHOT`. CI uploads a release but doesn't publish it: that's done by hand in the Portal, since a published release can't be changed or removed.*
 
 ## Planned
 
 Nothing is planned. Pick from [Proposed](#proposed) with the user.
 
 ## Proposed
-
-### #13. Publishing
-
-**Proposed** · Build
-
-Not part of the first version. Don't add publishing until the user says the library is mature. When it is, it would be `maven-publish` with sources and KDoc jars, a POM naming the Apache 2.0 license, and somewhere to publish to, still to choose: Maven Central needs the `io.dfox` namespace verified and signed artifacts. Releases would be tagged, and CI would publish from a tag.
-
-**Decisions.** *2026-12-10: nothing is published until the library is mature.*
 
 ### #23. Messages and translations, as a separate module
 
