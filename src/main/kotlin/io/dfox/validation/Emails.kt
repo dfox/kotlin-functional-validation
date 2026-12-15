@@ -2,6 +2,7 @@ package io.dfox.validation
 
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.map
 import com.github.michaelbull.result.toErrorUnless
 import java.net.IDN
 
@@ -16,6 +17,22 @@ private val LOCAL_PART = Regex("$ATOM(\\.$ATOM)*")
 // A label of a domain in ASCII: letters, digits and hyphens, not starting or ending with a hyphen,
 // and at most 63 long
 private val LABEL = Regex("[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
+
+/**
+ * An email address, made only by [email], so that holding one means it's written as an address.
+ *
+ * @property value the address as it was given, with its case unchanged
+ */
+@JvmInline
+public value class Email internal constructor(public val value: String) {
+
+    /**
+     * The address itself, so it can go straight into a string template.
+     *
+     * @return [value]
+     */
+    override fun toString(): String = value
+}
 
 /**
  * A string wasn't an email address.
@@ -40,10 +57,10 @@ public data class InvalidEmail(
  * matter, and the string isn't trimmed.
  *
  * @param string the text to check
- * @return [string] unchanged, or [InvalidEmail] if it isn't written as an email address
+ * @return [string] as an [Email], or [InvalidEmail] if it isn't written as an email address
  */
-public fun email(string: String): Result<String, InvalidEmail> =
-    Ok(string).toErrorUnless({ isEmail(it) }) { InvalidEmail(string) }
+public fun email(string: String): Result<Email, InvalidEmail> =
+    Ok(string).toErrorUnless({ isEmail(it) }) { InvalidEmail(string) }.map(::Email)
 
 /** Whether [string] is written as [email] needs */
 private fun isEmail(string: String): Boolean {

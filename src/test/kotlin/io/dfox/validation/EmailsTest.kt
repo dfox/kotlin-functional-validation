@@ -2,14 +2,17 @@ package io.dfox.validation
 
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.map
+import com.github.michaelbull.result.unwrap
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 class EmailsTest {
 
     private fun refused(string: String) = assertEquals(Err(InvalidEmail(string)), email(string))
 
-    private fun passed(string: String) = assertEquals(Ok(string), email(string))
+    private fun passed(string: String) = assertEquals(Ok(string), email(string).map(Email::value))
 
     @Test
     fun `email passes a plain address`() {
@@ -123,5 +126,16 @@ class EmailsTest {
         assertEquals(254, "ada@$ascii.$rest.de".length)
         passed(fits)
         refused("adam@bücher.$rest.de")
+    }
+
+    @Test
+    fun `email gives equal addresses for the same text and different ones for a different case`() {
+        assertEquals(email("ada@example.com"), email("ada@example.com"))
+        assertNotEquals(email("ada@example.com"), email("Ada@example.com"))
+    }
+
+    @Test
+    fun `an email address prints as the address`() {
+        assertEquals("ada@example.com", email("ada@example.com").unwrap().toString())
     }
 }

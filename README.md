@@ -230,7 +230,7 @@ data class SignUpForm(
     val email: String
 )
 
-data class SignUp(val username: Username, val email: String)
+data class SignUp(val username: Username, val email: Email)
 
 fun signUp(form: SignUpForm): Result<SignUp, Invalid> =
     collect(
@@ -278,7 +278,6 @@ Each check takes the value first and what it's checked against after, and fails 
 | `matches(string, regex)` ensures the string matches the regex | `PatternMismatch` |
 | `startsWith(string, prefix)`, `endsWith(string, suffix)` | `PrefixMissing`, `SuffixMissing` |
 | `contains(string, substring)` | `SubstringMissing` |
-| `email(string)` | `InvalidEmail` |
 
 Lengths are counted in code points, so an emoji counts as one character. `startsWith`, `endsWith` and `contains` mind case unless given `ignoreCase = true`.
 
@@ -319,6 +318,7 @@ The size checks work on maps too.
 | `int(string)`, `long(string)` | `Int`, `Long` | `InvalidInteger` |
 | `decimal(string)` | `BigDecimal` | `InvalidDecimal` |
 | `uuid(string)` | `Uuid` | `InvalidUuid` |
+| `email(string)` | `Email` | `InvalidEmail` |
 | `enumValue<E>(string)` | an entry of `E` | `UnknownEnumValue` |
 | `localDate(string)` | `LocalDate` | `InvalidDate` |
 | `instant(string)` | `Instant` | `InvalidInstant` |
@@ -328,7 +328,7 @@ The size checks work on maps too.
 | `uri(string, schemes)`, as in `uri(link, setOf("https"))` | `URI` | `InvalidUri`, `SchemeNotAllowed` |
 | `ipAddress(string)` | `InetAddress` | `InvalidIpAddress` |
 
-Parsing is strict, so chain `required` in front where the input may have spaces around it. Numbers take only the digits 0 to 9 and an optional leading minus, and a date that doesn't exist, such as February 31, is refused rather than moved into March. `uri` and `ipAddress` only read the text, so neither connects to anything or asks DNS about a name.
+Parsing is strict, so chain `required` in front where the input may have spaces around it. Numbers take only the digits 0 to 9 and an optional leading minus, and a date that doesn't exist, such as February 31, is refused rather than moved into March. `email`, `uri` and `ipAddress` only read the text, so none of them connects to anything or asks DNS about a name. An `Email` keeps the address as it was written, case included, and prints as the address.
 
 ### Times
 
