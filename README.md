@@ -8,7 +8,7 @@ Composable, railway-oriented validation functions for parsing input into always-
 
 ## Why?
 
-Validation libraries typically check a value which already exists to ensure it holds some invariant(s). This is often done with annotations or some other mechanism. Here's an example of a signup form using Jakarta Bean Validation:
+Validation libraries typically check a value which already exists to ensure it holds some invariant(s). This is often done with annotations or some other mechanism. Here's an example of a sign-up form using Jakarta Bean Validation:
 
 ```kotlin
 data class SignUp(
@@ -27,13 +27,13 @@ Following a "parse don't validate" style, with strict invariants, reduces the po
 
 ## Always valid values
 
-At the most basic level, always valid values start with using types instead of primitives for values which need to hold some invariants. This not only ensures that when those values are used, they can be assumed to be correct, but also it can give those values important meaning in the domain. Kotlin has a nice feature called a value class which means that the compiler essentially erases the box. This means there is no additional memory allocation and you get the checks essentially for free. In other words, it's hard to find any drawbacks.
+At the most basic level, always valid values start with using types instead of primitives for values which need to hold some invariants. Code that uses those values can assume they're correct, and the types give the values a meaning in the domain. Kotlin has a nice feature called a value class, where the compiler erases the box in most places. There's usually no extra allocation, so you get the checks almost for free. In other words, it's hard to find any drawbacks.
 
-Using the signup example, we could create a Username type instead of using a primitive String. In the example, a Username must be not blank and have at most 32 characters which are only lowercase letters, digits or underscores. Let's see how this could be done using a simplistic example, where an init block checks the fields during construction:
+Using the sign-up example, we could create a Username type instead of using a primitive String. In the example, a Username must be not blank and have at most 32 characters which are only lowercase letters, digits or underscores. Let's see how this could be done using a simplistic example, where an init block checks the fields during construction:
 
 ```kotlin
 @JvmInline
-value class Username private constructor(val value: String) {
+value class Username(val value: String) {
 
     init {
         if (value.isBlank()) {
@@ -48,13 +48,13 @@ value class Username private constructor(val value: String) {
     }
 
     companion object {
-        private val MAX_LENGTH = 32
+        private const val MAX_LENGTH = 32
         private val FORMAT = Regex("[a-z0-9_]+")
     }
 }
 ```
 
-This works, but it can be improved. Firstly, the errors are a single exception type: `IllegalArgumentException`. It would be better if we could use some exception types to both describe the error, but also provide information about why it failed without needing to parse a magic string. Also, it's possible to subvert the checks using the `copy` constructor, but we'll accept that for now.
+This works, but it can be improved. Firstly, the errors are a single exception type: `IllegalArgumentException`. It would be better to have exception types that describe the error and hold the values that explain why it failed, without needing to parse a magic string.
 
 ```kotlin
 data object CannotBeBlank : Exception("Cannot be blank")
@@ -85,7 +85,7 @@ value class Username(val value: String) {
     }
 
     companion object {
-        private val MAX_LENGTH = 32
+        private const val MAX_LENGTH = 32
         private val FORMAT = Regex("[a-z0-9_]+")
     }
 }
@@ -93,7 +93,7 @@ value class Username(val value: String) {
 
 This works, but because the checks are done in the init block, we have to use exceptions. Exceptions are commonly used on the JVM for things like this, but they have some drawbacks. The biggest one is that exceptions stop the execution where they are thrown and continue it at a different part of the code. This can often obscure the program's logic. There is a performance cost as well, but that's negligible.
 
-If we don't want to use exceptions, we could use return values. To do this, we'll need a factory function instead of the init block. To ensure that the instance cannot be created without calling the factory, we'll make the constructor private. We'll also use the `@ConsistentCopyVisibility` annotation to ensure the `copy` constructor can't be used to subvert the checks. Finally, we'll use a sealed type so we can return either the Username or one of the error types. A sealed type helps the compiler ensure all error types are handled.
+If we don't want to use exceptions, we could use return values. To do this, we'll need a factory function instead of the init block. To ensure that the instance cannot be created without calling the factory, we'll make the constructor private. A value class has no `copy` function, so there's no other way around the checks. Finally, we'll use a sealed type so we can return either the Username or one of the error types. A sealed type helps the compiler ensure all error types are handled.
 
 ```kotlin
 sealed interface UsernameResult
@@ -110,13 +110,13 @@ data class PatternMismatch(
     val actual: String
 ) : UsernameResult
 
-@ConsistentCopyVisibility
-data class Username private constructor(val value: String) : UsernameResult {
+@JvmInline
+value class Username private constructor(val value: String) : UsernameResult {
 
     companion object {
 
         private val FORMAT = Regex("[a-z0-9_]+")
-        private val MAX_LENGTH = 32
+        private const val MAX_LENGTH = 32
 
         fun of(value: String): UsernameResult =
             if (value.isBlank()) {
@@ -137,9 +137,9 @@ data class Username private constructor(val value: String) : UsernameResult {
 
 We've now achieved good type safety and an always valid value. Unfortunately now the error types and the value type implement `UsernameResult`. Using return values in this way is good practice, but it tends to produce an explosion of types. Java and Kotlin don't have union types. Because of this, it's not possible to reuse the error types for other classes.
 
-There is another way to achieve a union type: with a discriminated union. This will allow us to create a common set of reusable error types and remove the requirement that the value object implements the root type.
+There is another way to achieve a union type: with a discriminated union. This will allow us to create a common set of reusable error types and remove the requirement that the value type implements the root type.
 
-The `kotlin-result` library provides the `Result` class which is a discriminated union:
+The [kotlin-result](https://github.com/michaelbull/kotlin-result) library provides the `Result` class which is a discriminated union:
 
 ```kotlin
 interface ValidationError
@@ -156,13 +156,13 @@ data class PatternMismatch(
     val actual: String
 ) : ValidationError
 
-@ConsistentCopyVisibility
-data class Username private constructor(val value: String) {
+@JvmInline
+value class Username private constructor(val value: String) {
 
     companion object {
 
         private val FORMAT = Regex("[a-z0-9_]+")
-        private val MAX_LENGTH = 32
+        private const val MAX_LENGTH = 32
 
         fun of(value: String): Result<Username, ValidationError> =
             if (value.isBlank()) {
@@ -182,7 +182,7 @@ data class Username private constructor(val value: String) {
 }
 ```
 
-Better, but we can take things a step further by leveraging the monadic behavior of `Result`. The error types are left out here for brevity, but we'll add some reusable validation functions:
+Better, but we can take things a step further by using the monadic behavior of `Result`. We'll add some reusable validation functions. The error types are left out for brevity, and `CannotBeBlank` is now called `Required`:
 
 ```kotlin
 fun required(string: String): Result<String, Required> =
@@ -190,20 +190,20 @@ fun required(string: String): Result<String, Required> =
 
 fun maxLength(string: String, length: Int): Result<String, MaxLengthExceeded> {
     require(length >= 0) { "A maximum length can't be negative: $length" }
-    val actual = string.codePointLength()
+    val actual = string.codePointCount(0, string.length)
     return Ok(string).toErrorIf({ actual > length }) { MaxLengthExceeded(length, actual) }
 }
 
 fun matches(string: String, pattern: Regex): Result<String, PatternMismatch> =
     Ok(string).toErrorUnless({ pattern.matches(it) }) { PatternMismatch(pattern.pattern, string) }
 
-@ConsistentCopyVisibility
-data class Username private constructor(val value: String) {
+@JvmInline
+value class Username private constructor(val value: String) {
 
     companion object {
 
         private val FORMAT = Regex("[a-z0-9_]+")
-        private val MAX_LENGTH = 32
+        private const val MAX_LENGTH = 32
 
         fun of(value: String): Result<Username, ValidationError> =
             required(value)
@@ -214,11 +214,13 @@ data class Username private constructor(val value: String) {
 }
 ```
 
-The code is clear and concise and performs the same as the previous examples. An interesting feature is also added here. The `required` function not only checks that the string is not blank, but it trims it, passing on the trimmed value. So we not only have a way to check values, but also _transform_ them.
+The code is clear and concise, and it makes the same checks as the previous examples, with two small differences. Lengths are counted in code points, so an emoji counts as one character. `required` trims the string as well as checking it isn't blank, passing on the trimmed value. So a check can _transform_ a value as it checks it.
 
 ## Complex types
 
-When instantiating a complex type, we'd like the ability to accumulate all of the errors which occurred during construction, rather than short-circuiting on the first error. Consider the original example, which is a signup form from an API request. We'd like to parse both the username and email from strings into types from the API request, which could have been created from some submitted JSON. The SignUp will be valid, because it can only be created from valid values.
+When instantiating a complex type, we'd like the ability to accumulate all of the errors which occurred during construction, rather than short-circuiting on the first error. 
+
+Consider the original example, which is a sign-up form from an API request. We'd like to parse both the username and email from strings into types from the API request, which could have been created from some submitted JSON. The SignUp will be valid, because it can only be created from valid values.
 
 This library also includes a `collect` function, which takes 2 to 20 `Result`s, and a function, producing the result of the function if all the `Result`s are `Ok`, or an `Invalid` containing all of the error values found.
 
@@ -248,7 +250,7 @@ signUp(form).onErr { invalid ->
 // email: InvalidEmail(actual=ada)
 ```
 
-`collect` is also fully type safe, so if you use the `.field` extension function with the `KProperty` of the field type, it will ensure that the `Result` argument types match, also reducing the possibility of errors.
+`collect` is also fully type safe, so if you use the `.field` extension property with the `KProperty` of the field type, it will ensure that the `Result` argument types match, also reducing the possibility of errors.
 
 Every check runs, whatever the others did. If they all pass, `collect` calls `::SignUp` with their values in order, each with its own type. If any fail, `::SignUp` is never called. The function at the end is usually a constructor, but any function that takes the values in order will do, including a lambda that builds something more involved.
 
@@ -326,7 +328,7 @@ The size checks work on maps too.
 | `uri(string, schemes)`, as in `uri(link, setOf("https"))` | `URI` | `InvalidUri`, `SchemeNotAllowed` |
 | `ipAddress(string)` | `InetAddress` | `InvalidIpAddress` |
 
-Parsing is strict, so chain `required` in front where the input may have spaces round it. Numbers take only the digits 0 to 9 and an optional leading minus, and a date that doesn't exist, such as 31 February, is refused rather than moved into March. `uri` and `ipAddress` only read the text, so neither connects to anything or asks DNS about a name.
+Parsing is strict, so chain `required` in front where the input may have spaces around it. Numbers take only the digits 0 to 9 and an optional leading minus, and a date that doesn't exist, such as February 31, is refused rather than moved into March. `uri` and `ipAddress` only read the text, so neither connects to anything or asks DNS about a name.
 
 ### Times
 
@@ -348,11 +350,11 @@ fun available(username: Username, users: UserRepository): Result<Username, Usern
     Ok(username).toErrorIf({ users.exists(it) }) { UsernameTaken(it.value) }
 ```
 
-`toErrorIf` and `toErrorUnless` refuse a value that meets a condition, and `toResultOr` turns a `null` into an error, which is how the library's own checks are written. Avoid kotlin-result's `runCatching` for input that throws when it's bad, since it catches every exception, bugs included. Catch only the one that means the input is bad.
+`toErrorIf` refuses a value that meets a condition and `toErrorUnless` one that doesn't, and `toResultOr` turns a `null` into an error, which is how the library's own checks are written. Avoid kotlin-result's `runCatching` for input that throws when it's bad, since it catches every exception, bugs included. Catch only the one that means the input is bad.
 
 ## Errors are data
 
-When a check fails, it gives you `MaxLengthExceeded(expected = 32, actual = 40)` rather than "Username must be at most 32 characters". This is a conscious choice in the design. There may be optional module in the future which adds localized errors. 
+When a check fails, it gives you `MaxLengthExceeded(expected = 32, actual = 40)` rather than "Username must be at most 32 characters". This is a conscious choice in the design. There may be an optional module in the future which adds localized messages.
 
 A simplistic way to turn an error into a message is using a `when` over its type, written once for your whole application:
 
@@ -369,11 +371,11 @@ fun message(error: ValidationError): String =
 
 ## Fields and paths
 
-An error such as `Required` says what's wrong but not where. On a form with six fields, "this is required" is no use unless it's shown beside the right one. Each error is therefore tagged with its field, and a nested error can be transformed to provide a path to the field.
+An error such as `Required` says what's wrong but not where. On a form with six fields, "this is required" is no use unless it's shown beside the right input. Each error is therefore tagged with its field, and a nested error can be transformed to provide a path to the field.
 
-Calling `SignUp::username.field(Username.of(form.username))` with an invalid username returns `FieldInvalid("username", Required)`. Tags stack up as an error passes outward. 
+Calling `SignUp::username.field(Username.of(form.username))` with an invalid username returns `FieldInvalid("username", Required)`. Tags stack up as an error passes outward.
 
-Consider the following example. An order has lines, and each line has a product and a quantity. Each line is checked with its own `collect`, which fails with an `Invalid`, and the order's `collect` takes that `Invalid` as one of its checks:
+In the following example, an order has lines, and each line has a product and a quantity. Each line is checked with its own `collect`, which fails with an `Invalid`, and the order's `collect` takes that `Invalid` as one of its checks:
 
 ```kotlin
 fun line(form: LineForm): Result<Line, Invalid> =
@@ -397,7 +399,7 @@ fun order(form: OrderForm, clock: Clock): Result<Order, Invalid> =
 FieldInvalid("lines", FieldInvalid("1", FieldInvalid("quantity", NotPositive(0))))
 ```
 
-`flatten` turns this form into an `ErrorAt`, holding the error and its path, outermost first. 
+`flatten` turns each of these into an `ErrorAt`, holding the error and its path, outermost first.
 
 Printing the order's errors the way we printed the sign-up's would result in:
 
@@ -422,7 +424,7 @@ fun booking(form: BookingForm): Result<Booking, ValidationFailure> =
     ).andThen { booking -> Booking::end.field(greaterThan(booking.end, booking.start)).map { booking } }
 ```
 
-The rule never runs on a field that's already invalid, so it can't report a confusing second problem about a date that couldn't be read. 
+The rule never runs on a field that's already invalid, so it can't report a confusing second problem about a date that couldn't be read.
 
 ## Answering an API request
 
@@ -454,7 +456,7 @@ For the sign-up form with a blank username and an email of `ada`, that gives:
 
 It's tempting to use the error's class name, `error::class.simpleName`, as the code and skip writing the `when`, but we'd advise against it. Your clients will match on the codes, which makes them part of your API. A class name ties them to this library's names, so a rename here would become a breaking change in your API.
 
-In the signup form example, you'd check the request at the edge of your application, before anything else sees it:
+In the sign-up form example, you'd check the request at the edge of your application, before anything else sees it:
 
 ```kotlin
 fun handle(request: SignUpForm): Response =
