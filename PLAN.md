@@ -1,6 +1,6 @@
 # Plan
 
-This file holds everything that isn't built yet: work in progress, what's planned or proposed, the questions still to decide, and what's out of scope. `README.md` and `docs/` describe only what the library does now, so when an item here is done, it leaves this file and its result goes into the docs.
+This file holds everything that isn't built yet: work in progress, what's planned or proposed, the questions still to decide, and what's out of scope. `README.md` describes only what the library does now, so when an item here is done, it leaves this file and its result goes into the README.
 
 The library starts from the design of `commerce-validation`, the validation module of the commerce application (`../commerce/commerce-validation`). We take its ideas, not its code: each piece is written again here, with its tests, and changed where a general library needs something a single application didn't.
 
@@ -24,7 +24,7 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 
 **Recording decisions.** When the user decides something, write it under the item's **Decisions**, with the date, such as *2026-12-10: kotlin-result is the Result library*. Decisions are what a later agent can't work out from the code. When a **To decide** item is answered, move what it decided into the items that depend on it and delete it.
 
-**Finishing an item.** Delete it rather than marking it done: the docs describe the result, and git keeps the history. Update `README.md` and `docs/`, and run `./gradlew check`.
+**Finishing an item.** Delete it rather than marking it done: the README describes the result, and git keeps the history. Update `README.md`, and run `./gradlew check`.
 
 **Finding a gap.** Anything found but not fixed gets a new item, with the next free number, in the section for its area. Update the next free number above.
 
@@ -52,7 +52,8 @@ This section is for agents as much as people. Read it, and the base prompt in `C
 - *2026-12-11*: the first version matches the checks other libraries share (#28). `oneOf` and `notOneOf` take a `Set` and fail with `NotOneOf` and `Forbidden`, each throwing for an empty set, in `Membership.kt`. `enumValue<E>(string)` needs the exact name of an entry and fails with `UnknownEnumValue`, listing every name. `localDate` reads ISO 8601 dates only, with no pattern, and refuses a day that doesn't exist, failing with `InvalidDate`. `negative` and `notPositive` finish the signs, for the same types, failing with `NotNegative` and `Positive`. `email` checks only how an address is written: dot-atom words before the `@`, with no quoted parts; a domain of labels that needn't have a dot, as Hibernate Validator allows `ada@localhost`; international domains through `java.net.IDN`, counted in their ASCII form; at most 254 characters, and 64 before the `@`; no IP address in brackets and no list of top-level domains. It fails with `InvalidEmail`, in `Emails.kt`.
 - *2026-12-11*: the first version is finished (#1). The README lists every check with its error and shows a value type and a form, and `docs/` explains the design in six pages, read in order: always-valid values, checks returning results, errors as data, collecting errors, fields and paths, and answering an API request. Their examples were compiled and run before they were written in.
 - *2026-12-11*: the first checks from #26. `startsWith`, `endsWith` and `contains` take `ignoreCase` as Kotlin's own functions do, throw for empty text, and fail with `PrefixMissing`, `SuffixMissing` and `SubstringMissing`. `multipleOf` takes `Int`, `Long`, `BigInteger` and `BigDecimal`, never `Double` or `Float`, needs a divisor above zero and fails with `NotMultipleOf`. The `BigDecimal` one compares by value and never divides, so a huge exponent costs nothing. `uri(string, schemes)` reads an absolute URI with `java.net.URI`, compares the scheme ignoring case, needs no host, and fails with `InvalidUri` or `SchemeNotAllowed`, throwing for an empty set of schemes. `ipAddress` reads IPv4 or IPv6 into an `InetAddress` from its own parse, never DNS, refusing leading zeros in IPv4, brackets, zones and prefix lengths, and fails with `InvalidIpAddress`. They're in `Strings.kt`, `Multiples.kt` with `Decimals.kt`, `Uris.kt` and `IpAddresses.kt`.
-- *2026-12-13*: `docs/compared-with-kova.md` compares the library with Kova, the closest in intent: both return the checked value and build an object only when it's valid. Kova keeps errors, paths and settings in a shared `Validation` context given through context parameters, where this library stays plain functions returning a `Result`, with no shared state, and settings such as a `Clock` passed as arguments.
+- *2026-12-13*: the docs compare the library with Kova, the closest in intent: both return the checked value and build an object only when it's valid. Kova keeps errors, paths and settings in a shared `Validation` context given through context parameters, where this library stays plain functions returning a `Result`, with no shared state, and settings such as a `Clock` passed as arguments.
+- *2026-12-14*: `docs/` is folded into the README, which now holds the whole design, from always-valid values through to the comparison with Kova, saying each thing once.
 - *2026-12-10*: there's one open `ValidationError` interface, which a user's own errors implement, rather than a type parameter for any error type. Revisit only if someone needs otherwise.
 - *2026-12-10*: nothing is published until the library is mature (#13).
 - *2026-12-10*: coverage is measured with Kover rather than JaCoCo, since it understands Kotlin's inline functions, which kotlin-result and our checks lean on. The public API is checked with the Kotlin Gradle plugin's own ABI validation, which replaces the separate binary-compatibility validator.
@@ -160,7 +161,7 @@ A survey of about twenty Java and Kotlin libraries in December 2026 lists the ch
 
 **Proposed** · Docs
 
-A value type built only through its factory can't be read back from a database if its rules have got stricter since the value was saved, such as a maximum length lowered from 64 to 32. `docs/always-valid-values.md` says to only loosen a factory's rules, or to give the type a second way in for stored data. Decide whether the library should offer anything more, such as a recommended pattern in the README, or whether the docs are enough.
+A value type built only through its factory can't be read back from a database if its rules have got stricter since the value was saved, such as a maximum length lowered from 64 to 32. The README's "Keeping values valid" says to only loosen a factory's rules, or to give the type a second way in for stored data. Decide whether the library should offer anything more, such as a fuller pattern, or whether that's enough.
 
 ## Out of scope
 

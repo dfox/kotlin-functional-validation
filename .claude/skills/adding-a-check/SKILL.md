@@ -14,5 +14,5 @@ You're adding a check, or changing one.
 5. **The file.** Put it beside the checks of the same kind, such as `Strings.kt`, with its error beside it.
 6. **The tests.** Follow the `writing-tests` skill: every way it passes and fails, at the boundaries.
 7. **The API dump.** Run `./gradlew updateKotlinAbi` and check the change in `api/functional-validation.api` is only what you meant to add.
-8. **The docs.** Add it to the README's list of checks, and to `docs/` if it needs explaining.
+8. **The docs.** Add it to the README's list of checks, with a few words below the table if it needs explaining.
 9. **Check.** Run `./gradlew check dokkaGenerate`.
