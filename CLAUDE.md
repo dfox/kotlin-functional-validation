@@ -21,7 +21,7 @@ The rules here come from the design this library started from, `PLAN.md`, `Sourc
 > 6. **The public API is chosen.** `explicitApi()` makes everything public say so, with its type. The public API is dumped to `api/functional-validation.api`, and `check` fails when it changes until you run `./gradlew updateKotlinAbi`. Commit the dump with the change, so the change to the API shows in review. Don't make something public that a user doesn't need.
 > 7. **Everything is immutable.** No `var` properties and no mutable collections in what a user can see.
 >
-> **Out of scope.** Human-readable messages and their translations, which will come later as a separate, optional module and never in the core, annotation-driven or reflection-based validation beyond a property's name, Kotlin Multiplatform for now, and publishing until the author says the library is mature. `PLAN.md` records the decisions behind them. If a task seems to need one, ask.
+> **Out of scope.** Human-readable messages and their translations, which will come later as a separate, optional module and never in the core, annotation-driven or reflection-based validation beyond a property's name, and Kotlin Multiplatform for now. `PLAN.md` records the decisions behind them. If a task seems to need one, ask.
 >
 > **Working practices.**
 > - Run `./gradlew check` before saying a change is done. It runs the tests, the rules in `SourceRulesTest`, the coverage check, which fails below 100% of lines and 95% of branches, and the check of the public API's dump. When you change KDoc, also run `./gradlew dokkaGenerate`, which fails on a missing KDoc or a link that doesn't resolve. CI runs both.
