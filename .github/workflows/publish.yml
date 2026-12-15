@@ -1,0 +1,26 @@
+# Uploads a release to Maven Central when a tag such as v0.1.0 is pushed. The release then waits in
+# the Central Portal to be published by hand
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      # A release passes every check first, and the API docs that go into its Javadoc jar
+      - run: ./gradlew check dokkaGenerate -PreleaseVersion="${GITHUB_REF_NAME#v}"
+      - run: ./gradlew publishToMavenCentral -PreleaseVersion="${GITHUB_REF_NAME#v}"
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}

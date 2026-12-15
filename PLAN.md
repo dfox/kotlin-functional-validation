@@ -115,7 +115,7 @@ The library is published to Maven Central as `io.dfox:functional-validation`. Th
 - [x] Make a GPG signing key and send its public key to a keyserver, such as keys.openpgp.org
 - [x] Generate a user token on the Central Portal
 - [x] Add the GitHub secrets `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (the token), `SIGNING_KEY` (the ASCII-armored private key) and `SIGNING_KEY_PASSWORD`
-- [ ] Push the tag `v0.1.0`, check the upload in the Central Portal and publish it there
+- [x] Push the tag `v0.1.0`, check the upload in the Central Portal and publish it there
 - [ ] Add how to depend on the library to the README, once it's on Maven Central, and delete this item
 
 **Decisions.** *2026-12-10: nothing is published until the library is mature.* *2026-12-15: publish to Maven Central through the Central Portal, with the `com.vanniktech.maven.publish` plugin, since plain `maven-publish` can't upload to the Portal. A release's version comes from its tag, passed as `-PreleaseVersion`, and builds without one are `0.1.0-SNAPSHOT`. CI uploads a release but doesn't publish it: that's done by hand in the Portal, since a published release can't be changed or removed.*
